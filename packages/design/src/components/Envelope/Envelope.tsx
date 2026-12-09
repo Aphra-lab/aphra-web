@@ -1,8 +1,25 @@
-import { useId, type AnimationEventHandler, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useRef,
+  type AnimationEventHandler,
+  type ComponentProps,
+  type ReactNode,
+} from 'react';
 
+import card from '../../../assets/envelope-card.webp?url';
+import eyeletBottom from '../../../assets/envelope-eyelet-bottom.webp?url';
+import eyeletTop from '../../../assets/envelope-eyelet-top.webp?url';
 import { cn } from '../../utils/cn';
-import { Logo } from '../Logo/Logo';
 import { Logomark } from '../Logomark/Logomark';
+import {
+  CORD_TIMING,
+  cordAt,
+  cordPath,
+  raisedPath,
+  shadowPath,
+  type CordState,
+} from './cord';
 
 export type EnvelopeState = 'closed' | 'opening';
 
@@ -15,8 +32,33 @@ export interface EnvelopeProps {
 const WIDTH = 566;
 const HEIGHT = 773;
 const FLAP = 228;
-const LINE = 'fill-none stroke-ink';
 const FLAP_PATH = `M0.5 0.5 H${WIDTH - 0.5} V${FLAP - 28} Q${WIDTH - 0.5} ${FLAP - 0.5} ${WIDTH - 28} ${FLAP - 0.5} H28 Q0.5 ${FLAP - 0.5} 0.5 ${FLAP - 28} Z`;
+const PAPER = {
+  flap: '#ccc9c0',
+  pocket: '#c8c5b9',
+  back: '#c1bdb1',
+  inside: '#a7a08e',
+};
+const CORD = {
+  edge: '#6b6252',
+  body: '#bfb9ad',
+  light: '#ddd8cf',
+  twist: '#7d7464',
+};
+const EDGE = { className: 'stroke-ink', strokeOpacity: 0.3, strokeWidth: 1 };
+const MIRROR = `translate(${WIDTH} 0) scale(-1 1)`;
+const BOX = {
+  eyeletTop: { x: 236, y: 123, width: 89, height: 89 },
+  eyeletBottom: { x: 236, y: 284, width: 87, height: 87 },
+};
+const WIDE = {
+  x: -WIDTH,
+  y: 0,
+  width: 3 * WIDTH,
+  height: 2 * HEIGHT,
+  viewBox: `-${WIDTH} 0 ${3 * WIDTH} ${2 * HEIGHT}`,
+};
+const TIED = cordAt(0);
 
 function Grain({ id, y, height }: { id: string; y: number; height: number }) {
   return (
@@ -42,14 +84,109 @@ function Grain({ id, y, height }: { id: string; y: number; height: number }) {
   );
 }
 
-function Eyelet({ x, y }: { x: number; y: number }) {
+function Eyelet({
+  href,
+  box,
+  ...props
+}: {
+  href: string;
+  box: (typeof BOX)[keyof typeof BOX];
+} & ComponentProps<'image'>) {
+  return <image href={href} {...box} {...props} />;
+}
+
+function Cord({ d, ...props }: { d: string } & ComponentProps<'g'>) {
   return (
-    <g className="fill-paper stroke-ink" strokeWidth={1}>
-      <circle cx={x} cy={y} r={44} />
-      <circle cx={x} cy={y} r={9} />
-      <circle cx={x} cy={y} r={4.5} className="fill-ink" />
+    <g fill="none" strokeLinecap="round" strokeLinejoin="round" {...props}>
+      <path
+        d={d}
+        stroke={CORD.edge}
+        strokeOpacity={0.6}
+        strokeWidth={6.2}
+        transform="translate(-0.8 0.7)"
+      />
+      <path d={d} stroke={CORD.body} strokeWidth={5.6} />
+      <path
+        d={d}
+        stroke={CORD.light}
+        strokeWidth={3}
+        transform="translate(0.8 -0.5)"
+      />
+      <path
+        d={d}
+        stroke={CORD.twist}
+        strokeOpacity={0.22}
+        strokeWidth={5}
+        strokeDasharray="0.8 2.4"
+        strokeLinecap="butt"
+      />
     </g>
   );
+}
+
+function setPaths(root: Element, name: string, d: string) {
+  for (const path of root.querySelectorAll(`[data-cord="${name}"] path`))
+    path.setAttribute('d', d);
+}
+
+function drawCord(svg: SVGSVGElement, state: CordState) {
+  for (const layer of svg.querySelectorAll('[data-cord="front"]'))
+    layer.setAttribute('overflow', state.behind ? 'hidden' : 'visible');
+  const behind = svg.parentElement?.querySelector(
+    '[data-part="string-behind"]',
+  );
+  if (behind) {
+    behind.setAttribute('display', state.behind ? 'inline' : 'none');
+    setPaths(behind, 'behind', state.behind ? cordPath(state.cord) : '');
+  }
+  setPaths(svg, 'string', cordPath(state.cord, state.from));
+  setPaths(svg, 'raised', raisedPath(state));
+  svg
+    .querySelector('[data-cord="shadow"]')
+    ?.setAttribute('d', shadowPath(state));
+  svg
+    .querySelector('[data-cord="over-top"]')
+    ?.setAttribute('display', state.tied ? 'inline' : 'none');
+}
+
+function clockTime(svg: SVGSVGElement) {
+  if (typeof svg.getAnimations !== 'function') return null;
+  const clock = svg
+    .getAnimations()
+    .find(
+      (animation) =>
+        'animationName' in animation &&
+        animation.animationName === 'cord-clock',
+    );
+  return typeof clock?.currentTime === 'number' ? clock.currentTime : null;
+}
+
+/** Moves the cord along its recording while the envelope opens. */
+function useCord(opening: boolean) {
+  const ref = useRef<SVGSVGElement>(null);
+  useEffect(() => {
+    const svg = ref.current;
+    if (
+      !opening ||
+      !svg ||
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    )
+      return;
+    const start = performance.now();
+    let frame = 0;
+    let last = -1;
+    const tick = () => {
+      const clock = clockTime(svg);
+      const time = clock ?? performance.now() - start;
+      if (time !== last) drawCord(svg, cordAt(time));
+      last = time;
+      if (clock !== null || time < CORD_TIMING.settle)
+        frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [opening]);
+  return ref;
 }
 
 export function Envelope({
@@ -59,9 +196,21 @@ export function Envelope({
 }: EnvelopeProps) {
   const grainId = `aphra-grain-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const opening = state === 'opening';
+  const cordRef = useCord(opening);
 
   return (
     <div className="relative aspect-[566/773] w-full perspective-distant">
+      {opening && (
+        <svg
+          data-part="string-behind"
+          aria-hidden="true"
+          display="none"
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          className="pointer-events-none absolute inset-0 -z-10 size-full overflow-visible motion-reduce:hidden"
+        >
+          <Cord data-cord="behind" d="" />
+        </svg>
+      )}
       <svg
         aria-hidden="true"
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -72,8 +221,8 @@ export function Envelope({
           y={0.5}
           width={WIDTH - 1}
           height={HEIGHT - 1}
-          className="fill-paper stroke-ink"
-          strokeWidth={1}
+          fill={PAPER.back}
+          {...EDGE}
         />
         <Grain id={`${grainId}-back`} y={0} height={HEIGHT} />
       </svg>
@@ -83,12 +232,12 @@ export function Envelope({
         aria-hidden="true"
         onAnimationEnd={onCardAnimationEnd}
         className={cn(
-          'absolute inset-x-[7%] top-[33%] flex h-[36%] items-center justify-center border border-ink bg-paper',
+          'absolute top-[33%] left-[8.92%] aspect-[465/165] w-[82.16%]',
           opening &&
-            'motion-safe:animate-card-rise motion-reduce:-translate-y-3/4 motion-reduce:animate-fade-in',
+            'motion-safe:animate-card-rise motion-reduce:-translate-y-[113%] motion-reduce:animate-fade-in',
         )}
       >
-        <Logo className="h-[30%]" />
+        <img src={card} alt="" className="size-full" />
       </div>
 
       <svg
@@ -101,26 +250,23 @@ export function Envelope({
           y={FLAP}
           width={WIDTH - 1}
           height={HEIGHT - FLAP - 0.5}
-          className="fill-paper stroke-ink"
-          strokeWidth={1}
+          fill={PAPER.pocket}
+          {...EDGE}
         />
         <Grain id={`${grainId}-pocket`} y={FLAP} height={HEIGHT - FLAP} />
-        <path
-          d="M268 322 L262 228 M292 322 L298 228"
-          className={LINE}
-          strokeWidth={1.2}
-        />
-        <path
-          d="M280 336 C232 352 128 300 96 364 S62 470 38 494"
-          className={LINE}
-          strokeWidth={1.2}
-          strokeLinecap="round"
-        />
-        <Eyelet x={280} y={330} />
+        <Eyelet href={eyeletBottom} box={BOX.eyeletBottom} />
       </svg>
 
-      <div aria-hidden="true" className="absolute top-[31%] left-[66%] w-[28%]">
-        <Logomark face="stamp" decorative className="w-full" />
+      <div
+        data-part="stamp"
+        aria-hidden="true"
+        className="absolute inset-x-0 top-[29.5%] bottom-0 overflow-hidden text-ink"
+      >
+        <Logomark
+          face="stamp"
+          decorative
+          className="absolute -top-[15.23%] left-[63.25%] w-[27.92%]"
+        />
       </div>
 
       <div
@@ -135,29 +281,63 @@ export function Envelope({
           viewBox={`0 0 ${WIDTH} ${FLAP}`}
           className="absolute inset-0 size-full overflow-visible [backface-visibility:hidden]"
         >
-          <path
-            d={FLAP_PATH}
-            className="fill-paper stroke-ink"
-            strokeWidth={1}
-          />
-          <path
-            d="M268 177 L264 227 M292 177 L296 227"
-            className={LINE}
-            strokeWidth={1.2}
-          />
-          <Eyelet x={280} y={165} />
+          <path d={FLAP_PATH} fill={PAPER.flap} {...EDGE} />
+          <Eyelet href={eyeletTop} box={BOX.eyeletTop} />
         </svg>
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 overflow-hidden text-ink [backface-visibility:hidden] [transform:translateZ(0.5px)]"
+        >
+          <Logomark
+            face="stamp"
+            decorative
+            className="absolute top-[63.6%] left-[63.25%] w-[27.92%]"
+          />
+        </div>
         <svg
           viewBox={`0 0 ${WIDTH} ${FLAP}`}
-          className="absolute inset-0 size-full [backface-visibility:hidden] [transform:rotateY(180deg)]"
+          className="absolute inset-0 size-full overflow-visible [backface-visibility:hidden] [transform:rotateY(180deg)]"
         >
-          <path
-            d={FLAP_PATH}
-            className="fill-paper stroke-ink"
-            strokeWidth={1}
-          />
+          <path d={FLAP_PATH} fill={PAPER.inside} {...EDGE} />
+          <g transform={MIRROR}>
+            <Eyelet href={eyeletTop} box={BOX.eyeletTop} />
+          </g>
         </svg>
       </div>
+
+      <svg
+        ref={cordRef}
+        data-part="string"
+        aria-hidden="true"
+        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        className={cn(
+          'pointer-events-none absolute inset-0 size-full overflow-visible',
+          opening && 'motion-safe:animate-cord-clock motion-reduce:hidden',
+        )}
+      >
+        <svg data-cord="front" overflow="visible" {...WIDE}>
+          <path
+            data-cord="shadow"
+            d={shadowPath(TIED)}
+            fill="none"
+            strokeWidth={6}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeOpacity={0.26}
+            className="stroke-black blur-[2px]"
+          />
+          <Cord data-cord="string" d={cordPath(TIED.cord, TIED.from)} />
+        </svg>
+        <Eyelet
+          data-cord="over-bottom"
+          href={eyeletBottom}
+          box={BOX.eyeletBottom}
+        />
+        <Eyelet data-cord="over-top" href={eyeletTop} box={BOX.eyeletTop} />
+        <svg data-cord="front" overflow="visible" {...WIDE}>
+          <Cord data-cord="raised" d={raisedPath(TIED)} />
+        </svg>
+      </svg>
 
       {children && (
         <div className="absolute inset-x-[12%] bottom-[8%]">{children}</div>

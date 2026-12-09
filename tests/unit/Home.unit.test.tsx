@@ -1,26 +1,44 @@
 import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router';
+
+import { HEALTH_WARNING } from '@aphralab/design';
 
 import Home from '../../src/pages/Home';
 
-const ALT =
-  "Aphra. Bienvenue, voici le site internet d'Aphra. Marque de boisson de dégustation fabriquée à l'aide d'une technique de clarification artisanale. Notre numéro de téléphone : 06 24 51 14 04. Notre mail est : contact@aphralab.com";
-const WARNING =
-  "L'abus d'alcool est dangereux pour la santé, à consommer avec modération.";
+function renderHome() {
+  return render(
+    <MemoryRouter>
+      <Home />
+    </MemoryRouter>,
+  );
+}
 
 describe('Home', () => {
-  it('shows the mock image with its full text as alternative text', () => {
-    render(<Home />);
+  it('shows the welcome letter of the site plan', () => {
+    renderHome();
 
-    const image = screen.getByRole('img');
-    expect(image).toHaveAttribute('src', '/aphra-hello.jpg');
-    expect(image).toHaveAttribute('alt', ALT);
-    expect(image).toHaveAttribute('width', '1004');
-    expect(image).toHaveAttribute('height', '650');
+    expect(
+      screen.getByText(/Vous êtes sur le site internet d’Aphra/),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Sobrement,')).toBeInTheDocument();
+    expect(screen.getByText(/23-31 impasse Prudhon/)).toBeInTheDocument();
+  });
+
+  it('shows the three photos with a text alternative', () => {
+    renderHome();
+
+    for (const image of screen.getAllByRole('img')) {
+      if (image.tagName === 'IMG' && image.getAttribute('alt') === '') continue;
+      expect(image).toHaveAccessibleName();
+    }
+    expect(
+      screen.getAllByRole('img', { name: /massif de grandes feuilles/ }),
+    ).not.toHaveLength(0);
   });
 
   it('shows the health warning', () => {
-    render(<Home />);
+    renderHome();
 
-    expect(screen.getByText(WARNING)).toBeInTheDocument();
+    expect(screen.getByText(HEALTH_WARNING)).toBeInTheDocument();
   });
 });

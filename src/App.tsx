@@ -1,14 +1,54 @@
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
+import { useEffect } from 'react';
+import {
+  BrowserRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router';
 
+import { AgeGate } from '@aphralab/design';
+
+import Articles from './pages/Articles';
+import Contact from './pages/Contact';
 import Home from './pages/Home';
+import Recipe from './pages/Recipe';
+import Recipes from './pages/Recipes';
+import Technique from './pages/Technique';
+import TechniqueTopic from './pages/TechniqueTopic';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo?.(0, 0);
+  }, [pathname]);
+  return null;
+}
+
+export function SiteRoutes() {
+  return (
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/technique" element={<Technique />} />
+        <Route path="/technique/:slug" element={<TechniqueTopic />} />
+        <Route path="/recettes" element={<Recipes />} />
+        <Route path="/recettes/:slug" element={<Recipe />} />
+        <Route path="/articles" element={<Articles />} />
+        <Route path="/contact" element={<Contact />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
+  );
+}
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AgeGate>
+        <SiteRoutes />
+      </AgeGate>
     </BrowserRouter>
   );
 }
