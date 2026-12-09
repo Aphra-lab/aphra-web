@@ -54,22 +54,6 @@ describe('ci workflow', () => {
   });
 });
 
-describe('pull request preview', () => {
-  it('uploads a preview of the staging Worker, never a deploy', () => {
-    const block = job('preview');
-
-    expect(block).toContain("github.event_name == 'pull_request'");
-    expect(block).toContain(
-      'command: versions upload --preview-alias pr-${{ github.event.pull_request.number }}',
-    );
-    expect(block).not.toMatch(/command: deploy/);
-    expect(block).toContain('CLOUDFLARE_ENV: staging');
-    expect(block).toContain(
-      'SMOKE_BASE_URL: https://pr-${{ github.event.pull_request.number }}-aphra-web-staging.aphralab.workers.dev',
-    );
-  });
-});
-
 describe('daily smoke workflow', () => {
   it('also checks the design kit URL', () => {
     expect(readFileSync('.github/workflows/smoke.yml', 'utf8')).toContain(

@@ -50,39 +50,6 @@ jobs:
           path: playwright-report
           retention-days: 7
 
-  # A test link per pull request, on the staging Worker, before any merge:
-  # https://pr-<number>-aphra-web-staging.aphralab.workers.dev
-  preview:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    needs: checks
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: write
-    concurrency:
-      group: preview-${{ github.event.pull_request.number }}
-      cancel-in-progress: true
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-        env:
-          CLOUDFLARE_ENV: staging
-      - uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          command: versions upload --preview-alias pr-${{ github.event.pull_request.number }}
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:smoke -- --grep @site
-        env:
-          SMOKE_BASE_URL: https://pr-${{ github.event.pull_request.number }}-aphra-web-staging.aphralab.workers.dev
-          EXPECTED_ENVIRONMENT: staging
-
   deploy-staging:
     if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
     needs: e2e
