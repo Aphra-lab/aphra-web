@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, type AnimationEvent } from 'react';
 
 import { Envelope } from '../Envelope/Envelope';
 
-export const REVEAL_FALLBACK_MS = 2500;
+// The card stops rising 4.16 s after OUI; leave a margin before forcing the end.
+export const REVEAL_FALLBACK_MS = 5200;
 
 export interface EnvelopeRevealProps {
   onDone: () => void;
@@ -39,8 +40,16 @@ export function EnvelopeReveal({ onDone }: EnvelopeRevealProps) {
   };
 
   return (
-    <div className="w-full max-w-[566px] cursor-pointer" onClick={finish}>
-      <Envelope state="opening" onCardAnimationEnd={onCardEnd} />
+    <div
+      className="w-full max-w-[min(566px,calc((100dvh-190px)*0.732))] cursor-pointer"
+      onClick={finish}
+    >
+      <div
+        data-part="reveal"
+        className="relative w-full origin-bottom motion-safe:animate-envelope-settle"
+      >
+        <Envelope state="opening" onCardAnimationEnd={onCardEnd} />
+      </div>
       <p role="status" className="sr-only">
         Ouverture de l'enveloppe
       </p>

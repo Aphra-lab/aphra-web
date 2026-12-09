@@ -35,13 +35,30 @@ describe('Envelope', () => {
     );
   });
 
-  it('gives the flap a front face and a plain inner face', () => {
+  it('gives the flap a front face and an inner face, each with its eyelet', () => {
     const { container } = render(<Envelope state="opening" />);
 
     const faces = part(container, 'flap').querySelectorAll('svg');
     expect(faces).toHaveLength(2);
-    expect(faces[0]?.querySelectorAll('circle').length).toBeGreaterThan(0);
-    expect(faces[1]?.querySelectorAll('circle')).toHaveLength(0);
+    expect(faces[0]?.querySelectorAll('image')).toHaveLength(1);
+    expect(faces[1]?.querySelectorAll('image')).toHaveLength(1);
+  });
+
+  it('ties the cord round both eyelets while closed', () => {
+    const { container } = render(<Envelope state="closed" />);
+
+    const cord = container.querySelector('[data-part="string"]');
+    expect(cord?.getAttribute('class')).not.toContain('animate-');
+    const path = cord?.querySelector('[data-cord="string"] path');
+    expect(path?.getAttribute('d')).toMatch(/^M[\d.-]+ [\d.-]+C/);
+  });
+
+  it('runs the cord clock only when opening', () => {
+    const { container } = render(<Envelope state="opening" />);
+
+    expect(
+      container.querySelector('[data-part="string"]')?.getAttribute('class'),
+    ).toContain('motion-safe:animate-cord-clock');
   });
 
   it('gives each envelope its own grain filter id', () => {

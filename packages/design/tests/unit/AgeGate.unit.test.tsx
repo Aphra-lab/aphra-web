@@ -8,6 +8,7 @@ import {
   HEALTH_WARNING,
 } from '@aphralab/design';
 
+import { REFUSAL_MS } from '../../src/components/AgeGate/AgeGate';
 import { leaveSite } from '../../src/consent/leaveSite';
 
 vi.mock('../../src/consent/leaveSite', () => ({ leaveSite: vi.fn() }));
@@ -76,13 +77,21 @@ describe('AgeGate', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
-  it('leaves the site on NON', async () => {
+  it('stamps INTERDIT on NON, then leaves the site', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     renderGate('https://example.org/');
 
     await userEvent.click(screen.getByRole('button', { name: 'NON' }));
 
+    expect(screen.getByRole('status')).toHaveTextContent('INTERDIT');
+    expect(screen.getByRole('button', { name: 'OUI' })).toBeDisabled();
+    expect(leaveSite).not.toHaveBeenCalled();
+
+    vi.advanceTimersByTime(REFUSAL_MS);
+
     expect(leaveSite).toHaveBeenCalledWith('https://example.org/');
     expect(screen.queryByText('Le site')).toBeNull();
+    vi.useRealTimers();
   });
 
   it('still works when storage is blocked', async () => {
