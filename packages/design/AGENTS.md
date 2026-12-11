@@ -36,6 +36,16 @@ Rules for any AI assistant that writes code with the Aphra design kit. The repos
 - Never add, convert, upload or commit a Magnolia font file. The MyFonts licences forbid it. Only `aphralab.com` may serve the webfont. No site serves it yet (sub-project 2).
 - The "Aphra" wordmark is `Logo`, never text.
 
+## Entry and sound
+
+- `AgeGate` keeps OUI in the browser by default. `remember={false}` shows the envelope on every arrival; `aphra-web` uses it.
+- Sounds come from `sounds` (`sounds.play('hover' | 'stamp' | 'refused' | 'string')`), made with Web Audio. Do not add audio files. They stay silent before the visitor's first click or key press, and for visitors who ask for less motion. `sounds.muted = true` turns them off.
+- OUI and NON use `CircledLink` with `reveal="hover"`. Links in running text use the default, always drawn.
+
+## Pages
+
+- Build pages from `Header` (`title`, `menu`, `home`), `Menu` and `MenuItem`, `LetterPage`, `CircledLink`, `RingedWord`, `MarkerScale`, `Logomark` and `Text` before writing new markup.
+
 ## Language
 
 - Public copy is in French.
