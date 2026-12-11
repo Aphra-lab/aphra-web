@@ -31,7 +31,12 @@ export function Header({
   home,
   className,
 }: HeaderProps) {
-  const logo = <Logo variant="wordmark" className="h-12 md:h-20" />;
+  // The card of the envelope lands its own logo on this one (EnvelopeReveal).
+  const logo = (
+    <span data-part="header-logo" className="inline-flex">
+      <Logo variant="wordmark" className="h-12 md:h-20" />
+    </span>
+  );
 
   return (
     <header

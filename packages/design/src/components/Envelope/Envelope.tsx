@@ -7,12 +7,12 @@ import {
   type ReactNode,
 } from 'react';
 
-import card from '../../../assets/envelope-card.webp?url';
 import eyeletBottom from '../../../assets/envelope-eyelet-bottom.webp?url';
 import eyeletTop from '../../../assets/envelope-eyelet-top.webp?url';
 import { sounds } from '../../sound/sounds';
 import { cn } from '../../utils/cn';
 import { Logomark } from '../Logomark/Logomark';
+import { ENVELOPE_CARD as card } from './card';
 import {
   CORD_TIMING,
   cordAt,
@@ -28,6 +28,8 @@ export interface EnvelopeProps {
   state: EnvelopeState;
   children?: ReactNode;
   onCardAnimationEnd?: AnimationEventHandler<HTMLDivElement>;
+  /** The card has left the envelope: it is drawn elsewhere (EnvelopeReveal). */
+  cardTaken?: boolean;
 }
 
 const WIDTH = 566;
@@ -194,6 +196,7 @@ export function Envelope({
   state,
   children,
   onCardAnimationEnd,
+  cardTaken = false,
 }: EnvelopeProps) {
   const grainId = `aphra-grain-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const opening = state === 'opening';
@@ -204,7 +207,10 @@ export function Envelope({
   }, [opening]);
 
   return (
-    <div className="relative aspect-[566/773] w-full perspective-distant">
+    <div
+      data-part="envelope"
+      className="relative aspect-[566/773] w-full perspective-distant"
+    >
       {opening && (
         <svg
           data-part="string-behind"
@@ -240,6 +246,7 @@ export function Envelope({
           'absolute top-[33%] left-[8.92%] aspect-[465/165] w-[82.16%]',
           opening &&
             'motion-safe:animate-card-rise motion-reduce:-translate-y-[113%] motion-reduce:animate-fade-in',
+          cardTaken && 'invisible',
         )}
       >
         <img src={card} alt="" className="size-full" />

@@ -19,3 +19,5 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 /** The envelope comes back on every arrival: OUI is not kept. */
 export const AlwaysAsk: Story = { args: { remember: false } };
+/** The envelope on the ink of the palette; `brown` and `red` exist too. */
+export const OnInk: Story = { args: { backdrop: 'ink', remember: false } };

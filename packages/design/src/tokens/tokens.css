@@ -41,7 +41,8 @@
   --animate-cord-clock: cord-clock 4.2s linear both;
   --animate-flap-open: flap-open 600ms var(--ease-paper) 2.96s both;
   --animate-envelope-settle: envelope-settle 600ms var(--ease-paper) 2.96s both;
-  --animate-card-rise: card-rise 1.2s var(--ease-paper) 3.44s both;
+  --animate-card-rise: card-rise 720ms var(--ease-paper) 3.44s both;
+  --animate-site-in: fade-in 550ms ease-out both;
   --animate-fade-in: fade-in 200ms ease-out both;
   --animate-stamp-strike: stamp-strike 320ms cubic-bezier(0.6, 0, 0.9, 0.5)
     400ms both;
@@ -65,7 +66,6 @@
     }
   }
   @keyframes card-rise {
-    60%,
     to {
       transform: translateY(-113%);
     }

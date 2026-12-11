@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import {
@@ -8,7 +8,7 @@ import {
   HEALTH_WARNING,
 } from '@aphralab/design';
 
-import { REFUSAL_MS } from '../../src/components/AgeGate/AgeGate';
+import { ARRIVE_MS, REFUSAL_MS } from '../../src/components/AgeGate/AgeGate';
 import { leaveSite } from '../../src/consent/leaveSite';
 import { sounds } from '../../src/sound/sounds';
 
@@ -136,6 +136,49 @@ describe('AgeGate', () => {
     renderGate();
     await userEvent.click(screen.getByRole('button', { name: 'NON' }));
     expect(play).toHaveBeenCalledWith('refused', expect.any(Number));
+  });
+
+  it('lies on the solid colour it is given', () => {
+    render(
+      <AgeGate backdrop="ink">
+        <p>Le site</p>
+      </AgeGate>,
+    );
+
+    expect(screen.getByRole('dialog')).toHaveClass('bg-ink');
+    expect(screen.getByText(HEALTH_WARNING)).toHaveClass('text-paper');
+  });
+
+  it('mounts the page hidden while the card lands, then lets it appear', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const { container } = renderGate();
+    await userEvent.click(screen.getByRole('button', { name: 'OUI' }));
+    expect(screen.queryByText('Le site')).toBeNull();
+
+    const card = container.querySelector('[data-part="card"]');
+    if (!card) throw new Error('card not found');
+    fireEvent.animationEnd(card);
+
+    const site = container.querySelector('[data-part="site"]');
+    expect(site).toHaveAttribute('inert');
+    expect(site).toHaveClass('opacity-0');
+    expect(screen.getByText(HEALTH_WARNING)).not.toHaveClass('invisible');
+
+    await userEvent.keyboard('{Enter}');
+
+    expect(site).not.toHaveAttribute('inert');
+    expect(site).toHaveClass('motion-safe:animate-site-in');
+    expect(container.querySelector('[data-part="gate"]')).not.toBeNull();
+    expect(screen.getByText(HEALTH_WARNING)).toHaveClass('invisible');
+
+    act(() => {
+      vi.advanceTimersByTime(ARRIVE_MS);
+    });
+
+    expect(container.querySelector('[data-part="gate"]')).toBeNull();
+    expect(site).not.toHaveClass('fixed');
+    expect(screen.getByText('Le site')).toBeInTheDocument();
+    vi.useRealTimers();
   });
 
   // Last: jsdom keeps the blocked storage after this test.

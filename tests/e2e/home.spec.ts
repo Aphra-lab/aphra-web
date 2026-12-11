@@ -8,6 +8,7 @@ async function enter(page: Page, path = '/') {
   await page.goto(path);
   await page.getByRole('button', { name: 'OUI' }).click();
   await page.keyboard.press('Enter');
+  await expect(page.locator('[data-part="gate"]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'MENU' })).toBeVisible();
 }
 
@@ -24,7 +25,36 @@ test.describe('Site', () => {
 
     await page.getByRole('button', { name: 'OUI' }).click();
 
-    await expect(page.getByText(/Bienvenue/)).toBeVisible({ timeout: 8000 });
+    await expect(page.locator('[data-part="gate"]')).toHaveCount(0, {
+      timeout: 10000,
+    });
+    await expect(page.getByText(/Bienvenue/)).toBeVisible();
+  });
+
+  test('lands the logo of the card on the logo of the header', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'OUI' }).click();
+
+    // The page fades in above the card once the card has filled the screen.
+    await page.locator('[data-part="site"].z-50').waitFor({ timeout: 10000 });
+    const flying = await page
+      .locator('[data-part="flying-logo"]')
+      .boundingBox();
+    const header = await page
+      .locator('[data-part="header-logo"]')
+      .first()
+      .boundingBox();
+
+    expect(flying).not.toBeNull();
+    expect(header).not.toBeNull();
+    for (const side of ['x', 'y', 'width', 'height'] as const)
+      expect(
+        Math.abs((flying?.[side] ?? 0) - (header?.[side] ?? 99)),
+      ).toBeLessThan(1.5);
+    await expect(page.locator('[data-part="gate"]')).toHaveCount(0);
+    await expect(page.getByText(/Bienvenue/)).toBeVisible();
   });
 
   test('shows the envelope again on every arrival', async ({ page }) => {
@@ -64,12 +94,9 @@ test.describe('Site', () => {
     await page.setViewportSize({ width: 1280, height: 720 });
     await page.goto('/');
 
-    const box = await page
-      .getByRole('dialog')
-      .locator('> div')
-      .first()
-      .boundingBox();
+    const box = await page.locator('[data-part="envelope"]').boundingBox();
     expect(box).not.toBeNull();
+    expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
     expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(720);
   });
 
