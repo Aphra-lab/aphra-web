@@ -46,7 +46,8 @@ export function SiteRoutes() {
 function App() {
   return (
     <BrowserRouter>
-      <AgeGate>
+      {/* The envelope opens on every arrival: OUI is not kept. */}
+      <AgeGate remember={false}>
         <SiteRoutes />
       </AgeGate>
     </BrowserRouter>

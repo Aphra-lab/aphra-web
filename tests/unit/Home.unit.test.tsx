@@ -24,15 +24,36 @@ describe('Home', () => {
     expect(screen.getByText(/23-31 impasse Prudhon/)).toBeInTheDocument();
   });
 
-  it('shows the three photos with a text alternative', () => {
+  it('circles the links of the letter, as in the kit', () => {
     renderHome();
 
-    for (const image of screen.getAllByRole('img')) {
-      if (image.tagName === 'IMG' && image.getAttribute('alt') === '') continue;
-      expect(image).toHaveAccessibleName();
+    for (const [name, href] of [
+      ['technique', '/technique'],
+      ['recettes', '/recettes'],
+      ['contacter', '/contact'],
+    ]) {
+      const link = screen.getByRole('link', { name });
+      expect(link).toHaveAttribute('href', href);
+      expect(link.querySelector('svg path')).not.toBeNull();
     }
+    expect(screen.queryByRole('link', { name: 'partenaires' })).toBeNull();
+  });
+
+  it('uses the kit header, with its tagline', () => {
+    renderHome();
+
+    expect(screen.getByRole('button', { name: 'MENU' })).toBeInTheDocument();
+    expect(screen.getByText(/BOISSON DU XVIIe/)).toBeInTheDocument();
+  });
+
+  it('gives each photo a text alternative', () => {
+    renderHome();
+
     expect(
       screen.getAllByRole('img', { name: /massif de grandes feuilles/ }),
+    ).not.toHaveLength(0);
+    expect(
+      screen.getAllByRole('img', { name: /vieux livre/ }),
     ).not.toHaveLength(0);
   });
 

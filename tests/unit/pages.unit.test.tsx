@@ -4,7 +4,7 @@ import { MemoryRouter, Route, Routes } from 'react-router';
 
 import { HEALTH_WARNING } from '@aphralab/design';
 
-import { CircledWord } from '../../src/components/CircledWord';
+import { Face } from '../../src/components/Face';
 import { SiteHeader } from '../../src/components/SiteHeader';
 import { SITE_RECIPES } from '../../src/content/recipes';
 import { TECHNIQUE_TOPICS } from '../../src/content/technique';
@@ -27,7 +27,7 @@ function at(path: string, element: React.ReactNode, pattern = path) {
 describe('SiteHeader', () => {
   it('opens the menu with every page, Partenaires without a link', async () => {
     at('/', <SiteHeader />);
-    const button = screen.getByRole('button', { name: 'Menu' });
+    const button = screen.getByRole('button', { name: 'MENU' });
     expect(screen.queryByRole('navigation')).toBeNull();
 
     await userEvent.click(button);
@@ -47,11 +47,22 @@ describe('SiteHeader', () => {
 
   it('closes the menu with Escape', async () => {
     at('/', <SiteHeader />);
-    await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    await userEvent.click(screen.getByRole('button', { name: 'MENU' }));
 
     await userEvent.keyboard('{Escape}');
 
     expect(screen.queryByRole('navigation')).toBeNull();
+  });
+
+  it('links the logo to the home page and shows the page title', () => {
+    at('/recettes', <SiteHeader title="Recettes" />);
+
+    expect(
+      screen.getByRole('link', { name: 'Aphra, accueil' }),
+    ).toHaveAttribute('href', '/');
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Recettes' }),
+    ).toBeInTheDocument();
   });
 
   it('shows the bottle counter of the site plan', () => {
@@ -61,12 +72,15 @@ describe('SiteHeader', () => {
   });
 });
 
-describe('CircledWord', () => {
-  it('reads as one word and draws one ring per letter', () => {
-    render(<CircledWord>Procédé</CircledWord>);
+describe('Face', () => {
+  it('draws a kit moon face on a paper disc, hidden from readers', () => {
+    const { container } = render(<Face face={3} className="size-14" />);
 
-    const heading = screen.getByRole('heading', { name: 'Procédé' });
-    expect(heading.querySelectorAll('svg')).toHaveLength(7);
+    const face = container.firstElementChild;
+    expect(face).toHaveAttribute('aria-hidden', 'true');
+    expect(face).toHaveClass('size-14');
+    expect(face?.querySelector('circle')).toHaveClass('fill-paper');
+    expect(face?.querySelector('[style*="--mask-src"]')).not.toBeNull();
   });
 });
 
@@ -109,7 +123,7 @@ describe('Recipe', () => {
     at('/recettes/vodka-tomate', <Recipe />, '/recettes/:slug');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /Vodka tomate/ }),
+      screen.getByRole('heading', { level: 2, name: /Vodka tomate/ }),
     ).toBeInTheDocument();
     for (const ingredient of ['tomate', 'poivron', 'céleri'])
       expect(screen.getByText(ingredient)).toBeInTheDocument();

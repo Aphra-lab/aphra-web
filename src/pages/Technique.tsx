@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 
-import { CircledWord } from '../components/CircledWord';
+import { RingedWord } from '@aphralab/design';
+
 import { PageShell } from '../components/PageShell';
 import { TECHNIQUE_TOPICS } from '../content/technique';
 
@@ -14,9 +15,12 @@ export default function Technique() {
               to={`/technique/${topic.slug}`}
               className="group flex h-full flex-col items-center gap-8 border border-ink p-6 outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ink"
             >
-              <CircledWord as="h2" className="text-caption md:text-nav">
+              <RingedWord
+                as="h2"
+                className="justify-center text-caption md:text-nav"
+              >
                 {topic.title}
-              </CircledWord>
+              </RingedWord>
               <span className="relative block aspect-[230/317] w-full border border-ink">
                 <img
                   src={topic.image}
