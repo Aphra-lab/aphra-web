@@ -81,13 +81,4 @@ describe('Header', () => {
     expect(home).toHaveAttribute('href', '/');
     expect(home.querySelector('[role="img"], img, svg, span')).not.toBeNull();
   });
-
-  it('marks its logo, so the card of the envelope can land on it', () => {
-    const { container } = render(
-      <Header menuOpen={false} onMenuToggle={vi.fn()} />,
-    );
-
-    const anchor = container.querySelector('[data-part="header-logo"]');
-    expect(anchor?.querySelector('[role="img"]')).toHaveAccessibleName('Aphra');
-  });
 });

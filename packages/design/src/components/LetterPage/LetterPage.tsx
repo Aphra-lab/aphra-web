@@ -22,7 +22,11 @@ export function LetterPage({
 }: LetterPageProps) {
   return (
     <div className={cn('min-h-screen bg-paper text-ink', className)}>
-      <div className="mx-4 flex min-h-screen flex-col border-x border-ink px-4 md:mx-auto md:max-w-letter md:px-20">
+      {/* The sheet that comes out of the envelope is a copy of this column (EnvelopeReveal). */}
+      <div
+        data-part="letter-sheet"
+        className="mx-4 flex min-h-screen flex-col border-x border-ink px-4 md:mx-auto md:max-w-letter md:px-20"
+      >
         {header}
         <main className={cn(MEASURE, 'flex-1 space-y-6 py-24')}>
           {children}

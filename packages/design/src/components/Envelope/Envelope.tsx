@@ -30,6 +30,12 @@ export interface EnvelopeProps {
   onCardAnimationEnd?: AnimationEventHandler<HTMLDivElement>;
   /** The card has left the envelope: it is drawn elsewhere (EnvelopeReveal). */
   cardTaken?: boolean;
+  /**
+   * `letter` holds an A4 sheet in place of the small card: it lies under the
+   * flap and slides out when the envelope opens. Its content is `letter`.
+   */
+  holds?: 'card' | 'letter';
+  letter?: ReactNode;
 }
 
 const WIDTH = 566;
@@ -197,6 +203,8 @@ export function Envelope({
   children,
   onCardAnimationEnd,
   cardTaken = false,
+  holds = 'card',
+  letter,
 }: EnvelopeProps) {
   const grainId = `aphra-grain-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const opening = state === 'opening';
@@ -243,19 +251,29 @@ export function Envelope({
         aria-hidden="true"
         onAnimationEnd={onCardAnimationEnd}
         className={cn(
-          'absolute top-[33%] left-[8.92%] aspect-[465/165] w-[82.16%]',
+          'absolute',
+          holds === 'letter'
+            ? 'top-[6%] left-[6%] aspect-[210/297] w-[88%] overflow-hidden'
+            : 'top-[33%] left-[8.92%] aspect-[465/165] w-[82.16%]',
           opening &&
-            'motion-safe:animate-card-rise motion-reduce:-translate-y-[113%] motion-reduce:animate-fade-in',
+            (holds === 'letter'
+              ? 'motion-safe:animate-letter-rise motion-reduce:animate-fade-in'
+              : 'motion-safe:animate-card-rise motion-reduce:-translate-y-[113%] motion-reduce:animate-fade-in'),
           cardTaken && 'invisible',
         )}
       >
-        <img src={card} alt="" className="size-full" />
+        {holds === 'letter' ? (
+          letter
+        ) : (
+          <img src={card} alt="" className="size-full" />
+        )}
       </div>
 
+      {/* The pocket, the stamp and the cord stay in front of whatever slides out. */}
       <svg
         aria-hidden="true"
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className="absolute inset-0 size-full"
+        className="absolute inset-0 z-20 size-full"
       >
         <rect
           x={0.5}
@@ -272,7 +290,7 @@ export function Envelope({
       <div
         data-part="stamp"
         aria-hidden="true"
-        className="absolute inset-x-0 top-[29.5%] bottom-0 overflow-hidden text-ink"
+        className="absolute inset-x-0 top-[29.5%] bottom-0 z-20 overflow-hidden text-ink"
       >
         <Logomark
           face="stamp"
@@ -323,7 +341,7 @@ export function Envelope({
         aria-hidden="true"
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         className={cn(
-          'pointer-events-none absolute inset-0 size-full overflow-visible',
+          'pointer-events-none absolute inset-0 z-30 size-full overflow-visible',
           opening && 'motion-safe:animate-cord-clock motion-reduce:hidden',
         )}
       >
@@ -352,7 +370,9 @@ export function Envelope({
       </svg>
 
       {children && (
-        <div className="absolute inset-x-[12%] bottom-[8%]">{children}</div>
+        <div className="absolute inset-x-[12%] bottom-[8%] z-30">
+          {children}
+        </div>
       )}
     </div>
   );

@@ -31,28 +31,28 @@ test.describe('Site', () => {
     await expect(page.getByText(/Bienvenue/)).toBeVisible();
   });
 
-  test('lands the logo of the card on the logo of the header', async ({
+  test('grows the letter of the envelope exactly onto the page', async ({
     page,
   }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'OUI' }).click();
 
-    // The page fades in above the card once the card has filled the screen.
+    // The page fades in above the letter once the letter lies on it.
     await page.locator('[data-part="site"].z-50').waitFor({ timeout: 10000 });
-    const flying = await page
-      .locator('[data-part="flying-logo"]')
-      .boundingBox();
-    const header = await page
-      .locator('[data-part="header-logo"]')
-      .first()
-      .boundingBox();
-
-    expect(flying).not.toBeNull();
-    expect(header).not.toBeNull();
-    for (const side of ['x', 'y', 'width', 'height'] as const)
-      expect(
-        Math.abs((flying?.[side] ?? 0) - (header?.[side] ?? 99)),
-      ).toBeLessThan(1.5);
+    for (const selector of ['header [role="img"]', 'main p >> nth=0']) {
+      const copy = await page
+        .locator(`[data-part="flight"] ${selector}`)
+        .boundingBox();
+      const real = await page
+        .locator(`[data-part="site"] ${selector}`)
+        .boundingBox();
+      expect(copy).not.toBeNull();
+      expect(real).not.toBeNull();
+      for (const side of ['x', 'y', 'width', 'height'] as const)
+        expect(
+          Math.abs((copy?.[side] ?? 0) - (real?.[side] ?? 99)),
+        ).toBeLessThan(1);
+    }
     await expect(page.locator('[data-part="gate"]')).toHaveCount(0);
     await expect(page.getByText(/Bienvenue/)).toBeVisible();
   });

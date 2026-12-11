@@ -59,7 +59,11 @@ describe('AgeGate', () => {
     expect(screen.getByRole('status')).toHaveTextContent(
       "Ouverture de l'enveloppe",
     );
-    expect(screen.queryByText('Le site')).toBeNull();
+    // The page is there for the letter to copy, but nobody can reach it yet.
+    const site = container.querySelector('[data-part="site"]');
+    expect(site).toHaveAttribute('inert');
+    expect(site).toHaveAttribute('aria-hidden', 'true');
+    expect(site).toHaveClass('opacity-0');
     expect(screen.getByText(HEALTH_WARNING)).toBeInTheDocument();
     expect(window.localStorage.getItem(AGE_CONSENT_KEY)).not.toBeNull();
 
@@ -67,6 +71,8 @@ describe('AgeGate', () => {
     if (!card) throw new Error('card not found');
     fireEvent.animationEnd(card);
 
+    expect(site).not.toHaveAttribute('inert');
+    expect(site).not.toHaveAttribute('aria-hidden');
     expect(screen.getByText('Le site')).toBeInTheDocument();
   });
 
@@ -149,25 +155,18 @@ describe('AgeGate', () => {
     expect(screen.getByText(HEALTH_WARNING)).toHaveClass('text-paper');
   });
 
-  it('mounts the page hidden while the card lands, then lets it appear', async () => {
+  it('lets the page appear above the gate, then removes the gate', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { container } = renderGate();
     await userEvent.click(screen.getByRole('button', { name: 'OUI' }));
-    expect(screen.queryByText('Le site')).toBeNull();
-
-    const card = container.querySelector('[data-part="card"]');
-    if (!card) throw new Error('card not found');
-    fireEvent.animationEnd(card);
-
     const site = container.querySelector('[data-part="site"]');
-    expect(site).toHaveAttribute('inert');
-    expect(site).toHaveClass('opacity-0');
+    expect(site).toHaveClass('fixed', 'opacity-0');
     expect(screen.getByText(HEALTH_WARNING)).not.toHaveClass('invisible');
 
     await userEvent.keyboard('{Enter}');
 
-    expect(site).not.toHaveAttribute('inert');
-    expect(site).toHaveClass('motion-safe:animate-site-in');
+    expect(site).toHaveClass('fixed', 'z-50', 'motion-safe:animate-site-in');
+    expect(site).not.toHaveClass('opacity-0');
     expect(container.querySelector('[data-part="gate"]')).not.toBeNull();
     expect(screen.getByText(HEALTH_WARNING)).toHaveClass('invisible');
 

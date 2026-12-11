@@ -4,6 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { EnvelopeReveal } from '@aphralab/design';
 
 import {
+  COPY_AT_MS,
   LEAVE_MS,
   REVEAL_FALLBACK_MS,
   ZOOM_MS,
@@ -34,89 +35,102 @@ afterEach(() => {
 });
 
 describe('EnvelopeReveal', () => {
-  it('lets the envelope leave, zooms on the card, then calls onDone', () => {
-    vi.useFakeTimers();
-    reduceMotion(false);
+  it('ends when the card is out, when there is no page to land on', () => {
     const onDone = vi.fn();
-    const onLanding = vi.fn();
-    const { container } = render(
-      <EnvelopeReveal onDone={onDone} onLanding={onLanding} />,
-    );
-    expect(container.querySelector('[data-part="flight"]')).toBeNull();
+    const { container } = render(<EnvelopeReveal onDone={onDone} />);
 
     fireEvent.animationEnd(part(container, 'card'));
 
-    expect(onLanding).toHaveBeenCalledOnce();
-    expect(part(container, 'card')).toHaveClass('invisible');
+    expect(onDone).toHaveBeenCalledOnce();
+    expect(part(container, 'card').querySelector('img')).not.toBeNull();
+  });
+
+  /** A page 1000 px wide with no letter column: the sheet is its centre strip. */
+  function hiddenPage() {
+    const page = document.createElement('div');
+    page.innerHTML = '<header id="top">Aphra</header><p>Bienvenue</p>';
+    Object.defineProperty(page, 'clientWidth', { value: 1000 });
+    return page;
+  }
+
+  it('puts a copy of the page in the envelope as an A4 letter', () => {
+    vi.useFakeTimers();
+    reduceMotion(false);
+    const page = hiddenPage();
+    const { container } = render(
+      <EnvelopeReveal onDone={vi.fn()} page={() => page} />,
+    );
+    const slot = part(container, 'card');
+    expect(slot).toHaveClass(
+      'aspect-[210/297]',
+      'motion-safe:animate-letter-rise',
+    );
+    expect(slot.querySelector('[data-part="letter"]')).toBeNull();
+
+    advance(COPY_AT_MS);
+
+    const letter = part(slot, 'letter');
+    expect(letter).toHaveAttribute('inert');
+    expect(letter).toHaveAttribute('aria-hidden', 'true');
+    expect(letter).toHaveTextContent('AphraBienvenue');
+    expect(letter.querySelector('[id]')).toBeNull();
+    expect(letter.style.width).toBe('738px');
+    expect(parseFloat(letter.style.height)).toBeCloseTo(738 * (297 / 210), 1);
+    expect((letter.firstElementChild as HTMLElement).style.transform).toBe(
+      'translateX(-131px)',
+    );
+  });
+
+  it('lets the envelope leave, then grows the letter onto the page', () => {
+    vi.useFakeTimers();
+    reduceMotion(false);
+    const onDone = vi.fn();
+    const page = hiddenPage();
+    const { container } = render(
+      <EnvelopeReveal onDone={onDone} page={() => page} />,
+    );
+    advance(COPY_AT_MS);
+    const slot = part(container, 'card');
+    slot.getBoundingClientRect = () =>
+      ({ left: 400, top: 100, width: 369, height: 522 }) as DOMRect;
+
+    fireEvent.animationEnd(slot, { animationName: 'letter-front' });
+    expect(container.querySelector('[data-part="flight"]')).toBeNull();
+
+    fireEvent.animationEnd(slot, { animationName: 'letter-rise' });
+
+    expect(slot).toHaveClass('invisible');
+    const sheet = part(container, 'sheet');
     expect(part(container, 'flight')).toHaveAttribute('aria-hidden', 'true');
+    expect(sheet.style.transform).toBe('scale(0.5)');
     expect(part(container, 'envelope-exit')).not.toHaveClass(
       'translate-y-[130vh]',
     );
 
     advance(50);
     expect(part(container, 'envelope-exit')).toHaveClass('translate-y-[130vh]');
-    expect(part(container, 'sheet').style.transform).not.toContain('scale(1.');
+    expect(sheet.style.transform).toMatch(/^translate\(.+\) scale\(0\.5\)$/);
 
     advance(LEAVE_MS);
+    // The sheet ends where the strip is on the page: 131 px from the left, at the top.
+    expect(sheet.style.transform).toBe('translate(-269px, -100px) scale(1)');
     expect(onDone).not.toHaveBeenCalled();
 
     advance(ZOOM_MS);
     expect(onDone).toHaveBeenCalledOnce();
   });
 
-  it('lands the logo of the card on the logo of the page', () => {
-    vi.useFakeTimers();
-    reduceMotion(false);
-    const logoTarget = vi.fn(() => ({
-      left: 600,
-      top: 48,
-      width: 176,
-      height: 80,
-    }));
-    const { container } = render(
-      <EnvelopeReveal onDone={vi.fn()} logoTarget={logoTarget} />,
-    );
-    const card = part(container, 'card');
-    card.getBoundingClientRect = () =>
-      ({ left: 400, top: 300, width: 400, height: 142 }) as DOMRect;
-
-    fireEvent.animationEnd(card);
-    advance(50);
-    expect(logoTarget).not.toHaveBeenCalled();
-    advance(LEAVE_MS);
-
-    const logo = part(container, 'flying-logo');
-    // The logo starts 105.7 px tall on the card and ends 80 px tall in the header.
-    expect(logo.style.transform).toMatch(
-      /^translate\(118\.6\d*px, -274\.\d+px\) scale\(0\.75\d*\)$/,
-    );
-    expect(logo.style.opacity).toBe('1');
-  });
-
-  it('fades the logo of the card when the page shows none', () => {
-    vi.useFakeTimers();
-    reduceMotion(false);
-    const { container } = render(<EnvelopeReveal onDone={vi.fn()} />);
-
-    fireEvent.animationEnd(part(container, 'card'));
-    advance(50);
-    advance(LEAVE_MS);
-
-    expect(part(container, 'flying-logo').style.opacity).toBe('0');
-  });
-
-  it('goes straight to the page for visitors who ask for reduced motion', () => {
+  it('keeps the small card and no zoom for visitors who ask for reduced motion', () => {
     reduceMotion(true);
     const onDone = vi.fn();
-    const onLanding = vi.fn();
     const { container } = render(
-      <EnvelopeReveal onDone={onDone} onLanding={onLanding} />,
+      <EnvelopeReveal onDone={onDone} page={() => hiddenPage()} />,
     );
 
+    expect(part(container, 'card')).not.toHaveClass('aspect-[210/297]');
     fireEvent.animationEnd(part(container, 'card'));
 
     expect(onDone).toHaveBeenCalledOnce();
-    expect(onLanding).not.toHaveBeenCalled();
   });
 
   it('ignores the end of the flap animation', () => {

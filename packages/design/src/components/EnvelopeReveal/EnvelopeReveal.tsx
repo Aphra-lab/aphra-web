@@ -4,35 +4,35 @@ import {
   useRef,
   useState,
   type AnimationEvent,
-  type CSSProperties,
 } from 'react';
 
 import { cn } from '../../utils/cn';
-import { ENVELOPE_CARD } from '../Envelope/card';
 import { Envelope } from '../Envelope/Envelope';
-import { Logo } from '../Logo/Logo';
+import { FitWidth, LetterSheet } from './LetterSheet';
+import { letterSlice, type Slice } from './slice';
 
-/** The envelope drops out of the screen while the card glides to the centre. */
+/** The page is copied onto the sheet just before the flap opens. */
+export const COPY_AT_MS = 2600;
+/** The envelope drops out of the screen while the letter glides to the centre. */
 export const LEAVE_MS = 650;
-/** The card grows until it fills the screen and its logo lands on the page's. */
+/** The letter grows until it lies exactly on the page it is a copy of. */
 export const ZOOM_MS = 850;
-// The card is out 4.16 s after OUI, then come the two steps above; leave a margin.
+// The letter is out 4.3 s after OUI, then come the two steps above; leave a margin.
 export const REVEAL_FALLBACK_MS = 7000;
 
 const PLACE_MS = 40;
-// Where the wordmark sits on the card image, as a share of the card.
-const CARD_LOGO = { left: 0.2035, top: 0.1556, width: 0.5803, height: 0.7445 };
 const EASE = 'cubic-bezier(0.65, 0, 0.35, 1)';
 
-interface Box {
+interface Sheet {
+  page: HTMLElement;
+  slice: Slice;
+}
+
+interface Flight {
   left: number;
   top: number;
   width: number;
   height: number;
-}
-
-interface Flight {
-  card: Box;
   viewport: { width: number; height: number };
 }
 
@@ -40,63 +40,39 @@ type Phase = 'opening' | 'placed' | 'leaving' | 'zooming';
 
 export interface EnvelopeRevealProps {
   onDone: () => void;
-  /** The envelope starts to leave: mount, still hidden, the page the card lands on. */
-  onLanding?: () => void;
-  /** Where the logo of that page is; the logo of the card lands exactly on it. */
-  logoTarget?: () => Box | undefined;
+  /**
+   * The page behind the gate, mounted but still hidden. Its letter column comes
+   * out of the envelope as an A4 sheet, then grows until it lies on the page.
+   * Without it the small card comes out and the reveal ends there.
+   */
+  page?: () => HTMLElement | null;
 }
 
 const reducedMotion = () =>
   typeof window.matchMedia === 'function' &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-function box(left: number, top: number, width: number, height: number) {
-  return { left, top, width, height };
-}
-
-/** The card and its logo, drawn above everything once they leave the envelope. */
-function FlyingCard({
+/** The letter once it has left the envelope, drawn above everything. */
+function FlyingLetter({
+  sheet,
   flight,
   phase,
-  target,
 }: {
+  sheet: Sheet;
   flight: Flight;
   phase: Phase;
-  target?: Box;
 }) {
-  const { card, viewport } = flight;
-  const moved = phase !== 'placed';
+  const { slice } = sheet;
+  const scale = flight.width / slice.width;
+  const dx = flight.viewport.width / 2 - (flight.left + flight.width / 2);
+  const dy = flight.viewport.height / 2 - (flight.top + flight.height / 2);
   const zooming = phase === 'zooming';
-  const dx = viewport.width / 2 - (card.left + card.width / 2);
-  const dy = viewport.height / 2 - (card.top + card.height / 2);
-  const cover =
-    1.04 *
-    Math.max(
-      viewport.width / (card.width || 1),
-      viewport.height / (card.height || 1),
-    );
+  const transform = zooming
+    ? `translate(${slice.left - flight.left}px, ${-flight.top}px) scale(1)`
+    : phase === 'leaving'
+      ? `translate(${dx}px, ${dy}px) scale(${scale})`
+      : `scale(${scale})`;
   const duration = zooming ? ZOOM_MS : LEAVE_MS;
-  const transition = moved
-    ? `transform ${duration}ms ${EASE}, opacity ${duration}ms ${EASE}`
-    : undefined;
-
-  const logo = box(
-    card.left + card.width * CARD_LOGO.left,
-    card.top + card.height * CARD_LOGO.top,
-    card.width * CARD_LOGO.width,
-    card.height * CARD_LOGO.height,
-  );
-  const lands = zooming && target !== undefined && target.height > 0;
-  const logoStyle: CSSProperties = {
-    ...logo,
-    transition,
-    transform: lands
-      ? `translate(${target.left - logo.left}px, ${target.top - logo.top}px) scale(${target.height / (logo.height || 1)})`
-      : moved
-        ? `translate(${dx}px, ${dy}px)`
-        : undefined,
-    opacity: zooming && !lands ? 0 : 1,
-  };
 
   return (
     <div
@@ -104,50 +80,41 @@ function FlyingCard({
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-50 overflow-hidden"
     >
+      {/* The colour behind the envelope gives way to the paper of the page. */}
+      <div
+        className="absolute inset-0 bg-paper"
+        style={{
+          opacity: zooming ? 1 : 0,
+          transition: `opacity ${ZOOM_MS}ms ${EASE}`,
+        }}
+      />
       <div
         data-part="sheet"
-        className="absolute"
+        className="absolute origin-top-left"
         style={{
-          ...card,
-          transition,
-          transform: moved
-            ? `translate(${dx}px, ${dy}px) scale(${zooming ? cover : 1})`
-            : undefined,
+          left: flight.left,
+          top: flight.top,
+          transform,
+          transition:
+            phase === 'placed' ? undefined : `transform ${duration}ms ${EASE}`,
         }}
       >
-        <div className="absolute inset-x-[0.6%] inset-y-[1.6%] bg-paper" />
-        <img
-          src={ENVELOPE_CARD}
-          alt=""
-          className="absolute inset-0 size-full"
-          // The kraft card turns into the paper of the page on its way to the centre.
-          style={{ transition, opacity: moved ? 0 : 1 }}
-        />
-      </div>
-      <div
-        data-part="flying-logo"
-        className="absolute origin-top-left text-ink"
-        style={logoStyle}
-      >
-        <Logo variant="wordmark" className="block size-full" />
+        <LetterSheet page={sheet.page} slice={slice} />
       </div>
     </div>
   );
 }
 
-export function EnvelopeReveal({
-  onDone,
-  onLanding,
-  logoTarget,
-}: EnvelopeRevealProps) {
-  const callbacks = useRef({ onDone, onLanding, logoTarget });
+export function EnvelopeReveal({ onDone, page }: EnvelopeRevealProps) {
+  const callbacks = useRef({ onDone, page });
   const finished = useRef(false);
+  const [withLetter] = useState(() => page !== undefined && !reducedMotion());
+  const [sheet, setSheet] = useState<Sheet>();
   const [phase, setPhase] = useState<Phase>('opening');
   const [flight, setFlight] = useState<Flight>();
-  const [target, setTarget] = useState<Box>();
 
   useEffect(() => {
-    callbacks.current = { onDone, onLanding, logoTarget };
+    callbacks.current = { onDone, page };
   });
 
   const finish = useCallback(() => {
@@ -168,16 +135,24 @@ export function EnvelopeReveal({
     };
   }, [finish]);
 
+  // Copy the page late: by then it has settled, and the flap is still closed.
+  useEffect(() => {
+    if (!withLetter) return;
+    const timer = window.setTimeout(() => {
+      const element = callbacks.current.page?.();
+      const slice = element ? letterSlice(element) : undefined;
+      if (element && slice) setSheet({ page: element, slice });
+    }, COPY_AT_MS);
+    return () => window.clearTimeout(timer);
+  }, [withLetter]);
+
   // placed → leaving → zooming → done, each step on its own timer.
   useEffect(() => {
     if (phase === 'opening') return;
     const step = () => {
       if (phase === 'placed') setPhase('leaving');
-      else if (phase === 'leaving') {
-        const rect = callbacks.current.logoTarget?.();
-        if (rect) setTarget(box(rect.left, rect.top, rect.width, rect.height));
-        setPhase('zooming');
-      } else finish();
+      else if (phase === 'leaving') setPhase('zooming');
+      else finish();
     };
     const wait = { placed: PLACE_MS, leaving: LEAVE_MS, zooming: ZOOM_MS };
     const timer = window.setTimeout(step, wait[phase]);
@@ -186,18 +161,22 @@ export function EnvelopeReveal({
 
   const onCardEnd = (event: AnimationEvent<HTMLDivElement>) => {
     if (event.target !== event.currentTarget || phase !== 'opening') return;
+    // The letter has a second, instant animation that only brings it forward.
+    if (event.animationName === 'letter-front') return;
     if (finished.current) return;
-    if (reducedMotion()) {
+    if (!sheet) {
       finish();
       return;
     }
     const rect = event.currentTarget.getBoundingClientRect();
     setFlight({
-      card: box(rect.left, rect.top, rect.width, rect.height),
+      left: rect.left,
+      top: rect.top,
+      width: rect.width,
+      height: rect.height,
       viewport: { width: window.innerWidth, height: window.innerHeight },
     });
     setPhase('placed');
-    callbacks.current.onLanding?.();
   };
 
   const leaving = phase === 'leaving' || phase === 'zooming';
@@ -221,14 +200,22 @@ export function EnvelopeReveal({
             state="opening"
             onCardAnimationEnd={onCardEnd}
             cardTaken={phase !== 'opening'}
+            holds={withLetter ? 'letter' : 'card'}
+            letter={
+              sheet && (
+                <FitWidth width={sheet.slice.width}>
+                  <LetterSheet page={sheet.page} slice={sheet.slice} />
+                </FitWidth>
+              )
+            }
           />
         </div>
         <p role="status" className="sr-only">
           Ouverture de l'enveloppe
         </p>
       </div>
-      {flight && phase !== 'opening' && (
-        <FlyingCard flight={flight} phase={phase} target={target} />
+      {sheet && flight && phase !== 'opening' && (
+        <FlyingLetter sheet={sheet} flight={flight} phase={phase} />
       )}
     </>
   );

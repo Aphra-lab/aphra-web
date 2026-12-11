@@ -75,4 +75,28 @@ describe('Envelope', () => {
     expect(ids.length).toBeGreaterThan(1);
     expect(new Set(ids).size).toBe(ids.length);
   });
+
+  it('holds an A4 letter under the flap when asked, in place of the card', () => {
+    const { container } = render(
+      <Envelope state="opening" holds="letter" letter={<p>La lettre</p>} />,
+    );
+
+    const slot = part(container, 'card');
+    expect(slot).toHaveClass(
+      'top-[6%]',
+      'aspect-[210/297]',
+      'motion-safe:animate-letter-rise',
+    );
+    expect(slot).toHaveTextContent('La lettre');
+    expect(slot.querySelector('img')).toBeNull();
+  });
+
+  it('keeps the pocket, the stamp and the cord in front of what slides out', () => {
+    const { container } = render(<Envelope state="opening" holds="letter" />);
+
+    expect(part(container, 'stamp')).toHaveClass('z-20');
+    expect(
+      container.querySelector('[data-part="string"]')?.getAttribute('class'),
+    ).toContain('z-30');
+  });
 });

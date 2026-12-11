@@ -40,7 +40,7 @@ Rules for any AI assistant that writes code with the Aphra design kit. The repos
 
 - `AgeGate` keeps OUI in the browser by default. `remember={false}` shows the envelope on every arrival; `aphra-web` uses it.
 - `AgeGate` lies on a solid colour: `backdrop` is `black` (default), `ink`, `brown` or `red`. No picture and no other colour behind the envelope: the health warning must stay readable.
-- After OUI the envelope drops out, its card grows until it fills the screen and its logo lands on the logo of `Header` (`data-part="header-logo"`), then the page fades in. Keep `Header` at the top of every page so the logo has somewhere to land.
+- After OUI the page mounts hidden and its letter column (`LetterPage`, `data-part="letter-sheet"`) comes out of the envelope as an A4 sheet: a still copy that grows until it lies exactly on the page, then the rest of the page fades in. A page without `LetterPage` gives its centre strip. Do not animate the top of a page on load: the copy is taken 2.6 s after OUI and must match the page.
 - Sounds come from `sounds` (`sounds.play('hover' | 'stamp' | 'refused' | 'string')`), made with Web Audio. Do not add audio files. They stay silent before the visitor's first click or key press, and for visitors who ask for less motion. `sounds.muted = true` turns them off.
 - OUI and NON use `CircledLink` with `reveal="hover"`. Links in running text use the default, always drawn.
 

@@ -163,8 +163,8 @@ export interface AgeGateProps {
   backdrop?: GateBackdrop;
 }
 
-/** After OUI: the envelope opens, the page mounts hidden, then fades in. */
-type Reveal = 'none' | 'opening' | 'landing' | 'arriving';
+/** After OUI: the envelope opens over the hidden page, then the page fades in. */
+type Reveal = 'none' | 'opening' | 'arriving';
 
 export function AgeGate({
   children,
@@ -198,25 +198,23 @@ export function AgeGate({
   }, [asking]);
 
   if (accepted) {
-    const hidden = reveal === 'landing';
+    const hidden = reveal === 'opening';
     return (
       <>
-        {reveal !== 'opening' && (
-          <div
-            key="site"
-            ref={site}
-            data-part="site"
-            inert={hidden}
-            aria-hidden={hidden || undefined}
-            className={cn(
-              reveal !== 'none' && 'fixed inset-0 overflow-hidden',
-              hidden && 'opacity-0',
-              reveal === 'arriving' && 'z-50 motion-safe:animate-site-in',
-            )}
-          >
-            {children}
-          </div>
-        )}
+        <div
+          key="site"
+          ref={site}
+          data-part="site"
+          inert={hidden}
+          aria-hidden={hidden || undefined}
+          className={cn(
+            reveal !== 'none' && 'fixed inset-0 overflow-hidden',
+            hidden && 'opacity-0',
+            reveal === 'arriving' && 'z-50 motion-safe:animate-site-in',
+          )}
+        >
+          {children}
+        </div>
         {reveal !== 'none' && (
           <GateScreen
             key="gate"
@@ -225,12 +223,7 @@ export function AgeGate({
             warning={reveal !== 'arriving'}
           >
             <EnvelopeReveal
-              onLanding={() => setReveal('landing')}
-              logoTarget={() =>
-                site.current
-                  ?.querySelector('[data-part="header-logo"]')
-                  ?.getBoundingClientRect()
-              }
+              page={() => site.current}
               onDone={() => setReveal('arriving')}
             />
           </GateScreen>
