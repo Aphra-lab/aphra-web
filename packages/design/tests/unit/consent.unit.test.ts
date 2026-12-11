@@ -29,6 +29,18 @@ describe('useAgeConsent', () => {
     );
   });
 
+  it('asks again on every arrival when it must not remember', () => {
+    window.localStorage.setItem(AGE_CONSENT_KEY, '2026-09-30T10:00:00.000Z');
+    const { result } = renderHook(() => useAgeConsent({ remember: false }));
+    expect(result.current.accepted).toBe(false);
+
+    window.localStorage.clear();
+    act(() => result.current.accept());
+
+    expect(result.current.accepted).toBe(true);
+    expect(window.localStorage.getItem(AGE_CONSENT_KEY)).toBeNull();
+  });
+
   it('treats a storage read error as no consent', () => {
     vi.spyOn(window.localStorage, 'getItem').mockImplementation(() => {
       throw new DOMException('blocked', 'SecurityError');

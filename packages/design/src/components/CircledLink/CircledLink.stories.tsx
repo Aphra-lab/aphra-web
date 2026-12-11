@@ -34,3 +34,11 @@ export const Shapes: Story = {
     </p>
   ),
 };
+export const OnHover: Story = {
+  args: { reveal: 'hover', children: 'survolez-moi' },
+  render: (args) => (
+    <p className="font-mono text-body">
+      <CircledLink {...args} />
+    </p>
+  ),
+};

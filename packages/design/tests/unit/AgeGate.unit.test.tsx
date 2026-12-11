@@ -10,6 +10,7 @@ import {
 
 import { REFUSAL_MS } from '../../src/components/AgeGate/AgeGate';
 import { leaveSite } from '../../src/consent/leaveSite';
+import { sounds } from '../../src/sound/sounds';
 
 vi.mock('../../src/consent/leaveSite', () => ({ leaveSite: vi.fn() }));
 
@@ -94,6 +95,50 @@ describe('AgeGate', () => {
     vi.useRealTimers();
   });
 
+  it('circles OUI and NON with the kit ellipse, shown on hover', () => {
+    renderGate();
+
+    for (const name of ['OUI', 'NON']) {
+      const ellipse = screen.getByRole('button', { name }).querySelector('svg');
+      expect(ellipse).toHaveClass('opacity-0', 'group-hover:opacity-100');
+    }
+  });
+
+  it('shows the envelope on every arrival when it must not remember', async () => {
+    window.localStorage.setItem(AGE_CONSENT_KEY, '2026-09-30T10:00:00.000Z');
+    render(
+      <AgeGate remember={false}>
+        <p>Le site</p>
+      </AgeGate>,
+    );
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+
+    window.localStorage.clear();
+    await userEvent.click(screen.getByRole('button', { name: 'OUI' }));
+
+    expect(window.localStorage.getItem(AGE_CONSENT_KEY)).toBeNull();
+    expect(screen.getByRole('status')).toHaveTextContent(/Ouverture/);
+  });
+
+  it('plays the stamp, the tick on hover, the cord and the refusal', async () => {
+    const play = vi.spyOn(sounds, 'play').mockImplementation(() => undefined);
+    const { unmount } = renderGate();
+    expect(play).toHaveBeenCalledWith('stamp', expect.any(Number));
+
+    fireEvent.pointerEnter(screen.getByRole('button', { name: 'OUI' }));
+    expect(play).toHaveBeenCalledWith('hover');
+
+    await userEvent.click(screen.getByRole('button', { name: 'OUI' }));
+    expect(play).toHaveBeenCalledWith('string', expect.any(Number));
+
+    unmount();
+    window.localStorage.clear();
+    renderGate();
+    await userEvent.click(screen.getByRole('button', { name: 'NON' }));
+    expect(play).toHaveBeenCalledWith('refused', expect.any(Number));
+  });
+
+  // Last: jsdom keeps the blocked storage after this test.
   it('still works when storage is blocked', async () => {
     vi.spyOn(window.localStorage, 'getItem').mockImplementation(() => {
       throw new DOMException('blocked', 'SecurityError');
