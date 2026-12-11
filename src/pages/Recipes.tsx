@@ -2,6 +2,7 @@ import { Link } from 'react-router';
 
 import { CircledLink } from '@aphralab/design';
 
+import { Face } from '../components/Face';
 import { PageShell } from '../components/PageShell';
 import { SITE_RECIPES } from '../content/recipes';
 
@@ -55,12 +56,9 @@ export default function Recipes() {
               <Notch side="left" />
               <Notch side="right" />
             </Link>
-            <img
-              src={recipe.face}
-              width={391}
-              height={400}
-              alt=""
-              className="pointer-events-none absolute top-[14%] -right-3 w-14"
+            <Face
+              face={recipe.face}
+              className="absolute top-[14%] right-1 size-14 sm:-right-4"
             />
           </li>
         ))}

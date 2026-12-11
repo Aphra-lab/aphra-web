@@ -1,6 +1,5 @@
-import { CircledLink, HealthWarning } from '@aphralab/design';
+import { CircledLink, HealthWarning, RingedWord } from '@aphralab/design';
 
-import { CircledWord } from '../components/CircledWord';
 import { SiteHeader } from '../components/SiteHeader';
 
 const PHONE = '06 24 51 14 04';
@@ -9,12 +8,13 @@ const EMAIL = 'contact@aphralab.com';
 export default function Contact() {
   return (
     <div className="flex min-h-screen flex-col bg-paper text-ink">
-      <SiteHeader title="Contact" />
+      <SiteHeader
+        title="Contact"
+        className="mx-auto w-full max-w-letter px-4 md:px-20"
+      />
       <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-4 py-10 md:grid-cols-2 md:px-12">
         <div className="flex flex-col gap-8 font-mono text-body">
-          <CircledWord as="h2" className="justify-start text-nav">
-            Contact
-          </CircledWord>
+          <RingedWord as="h2">Contact</RingedWord>
           <p>
             Si vous voulez en savoir un peu plus ou alors déguster nos
             créations, vous pouvez contacter Eliott Chirin, fondateur mais avant

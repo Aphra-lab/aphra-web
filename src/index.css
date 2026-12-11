@@ -37,13 +37,3 @@
     url('/fonts/magnolia-cora-smooth-script.woff2') format('woff2');
   font-display: swap;
 }
-
-/* The white dot of the site plan is the pointer (Clément, 4 December 2026). */
-@media (pointer: fine) {
-  html {
-    cursor:
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20'%3E%3Ccircle cx='10' cy='10' r='8' fill='%23fdfcf2' stroke='%23374036'/%3E%3C/svg%3E")
-        10 10,
-      auto;
-  }
-}

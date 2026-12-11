@@ -2,12 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 
 const WARNING =
   "L'abus d'alcool est dangereux pour la santé, à consommer avec modération.";
-const CONSENT_KEY = 'aphra.age-consent';
 
+/** Arrives on a path, answers OUI and skips the opening of the envelope. */
 async function enter(page: Page, path = '/') {
-  await page.goto('/');
-  await page.evaluate((key) => localStorage.setItem(key, 'e2e'), CONSENT_KEY);
   await page.goto(path);
+  await page.getByRole('button', { name: 'OUI' }).click();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('button', { name: 'MENU' })).toBeVisible();
 }
 
 test.describe('Site', () => {
@@ -24,6 +25,37 @@ test.describe('Site', () => {
     await page.getByRole('button', { name: 'OUI' }).click();
 
     await expect(page.getByText(/Bienvenue/)).toBeVisible({ timeout: 8000 });
+  });
+
+  test('shows the envelope again on every arrival', async ({ page }) => {
+    await enter(page);
+
+    await page.reload();
+
+    await expect(page.getByRole('dialog')).toBeVisible();
+    await expect(page.getByText(/Bienvenue/)).toBeHidden();
+  });
+
+  test('circles OUI on hover and keeps the normal cursor', async ({ page }) => {
+    await page.goto('/');
+    const oui = page.getByRole('button', { name: 'OUI' });
+    await page.getByRole('button', { name: 'NON' }).focus();
+    await page.mouse.move(0, 0);
+    await expect(oui.locator('svg')).toHaveCSS('opacity', '0');
+
+    await oui.hover();
+
+    await expect(oui.locator('svg')).toHaveCSS('opacity', '1');
+    await expect(page.locator('html')).toHaveCSS('cursor', 'auto');
+  });
+
+  test('circles the links of the letter', async ({ page }) => {
+    await enter(page);
+
+    const link = page.getByRole('link', { name: 'recettes', exact: true });
+    await expect(link.locator('svg')).toBeVisible();
+    await link.click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe('/recettes');
   });
 
   test('keeps the whole envelope on a short laptop screen', async ({
@@ -50,7 +82,7 @@ test.describe('Site', () => {
       ['Contact', '/contact'],
       ['Accueil', '/'],
     ]) {
-      await page.getByRole('button', { name: 'Menu' }).click();
+      await page.getByRole('button', { name: 'MENU' }).click();
       await page
         .getByRole('navigation', { name: 'Menu' })
         .getByRole('link', { name })

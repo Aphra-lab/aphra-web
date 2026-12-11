@@ -16,10 +16,10 @@ describe('App integration', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'OUI' }));
     await userEvent.keyboard('{Enter}');
-    expect(window.localStorage.getItem(AGE_CONSENT_KEY)).not.toBeNull();
+    expect(window.localStorage.getItem(AGE_CONSENT_KEY)).toBeNull();
     expect(screen.getByText(/Bienvenue/)).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole('button', { name: 'Menu' }));
+    await userEvent.click(screen.getByRole('button', { name: 'MENU' }));
     await userEvent.click(screen.getByRole('link', { name: 'Recettes' }));
 
     expect(window.location.pathname).toBe('/recettes');

@@ -2,6 +2,8 @@ import { useEffect, useId, useState, type ReactNode } from 'react';
 
 import { leaveSite } from '../../consent/leaveSite';
 import { useAgeConsent } from '../../consent/useAgeConsent';
+import { sounds } from '../../sound/sounds';
+import { CircledLink } from '../CircledLink/CircledLink';
 import { Envelope } from '../Envelope/Envelope';
 import { EnvelopeReveal } from '../EnvelopeReveal/EnvelopeReveal';
 import { HealthWarning } from '../HealthWarning/HealthWarning';
@@ -11,6 +13,9 @@ export const AGE_DECLARATION =
 
 /** How long the INTERDIT stamp stays before the visitor is sent away. */
 export const REFUSAL_MS = 1800;
+
+/** The stamp animation: it starts after `delayMs` and hits the paper at `hitAt`. */
+const STRIKE = { delayMs: 400, durationMs: 320, hitAt: 0.62 };
 
 const BUTTON =
   'px-2 py-3 font-mono text-nav text-ink outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ink';
@@ -95,6 +100,9 @@ function InkFilter({ id }: { id: string }) {
 
 function Refused() {
   const id = inkId(useId());
+  useEffect(() => {
+    sounds.play('refused', STRIKE.durationMs * STRIKE.hitAt);
+  }, []);
   return (
     <div
       role="status"
@@ -118,10 +126,16 @@ function Refused() {
 export interface AgeGateProps {
   children: ReactNode;
   exitUrl?: string;
+  /** false shows the envelope on every arrival, even after a first OUI. */
+  remember?: boolean;
 }
 
-export function AgeGate({ children, exitUrl = 'about:blank' }: AgeGateProps) {
-  const { accepted, accept } = useAgeConsent();
+export function AgeGate({
+  children,
+  exitUrl = 'about:blank',
+  remember = true,
+}: AgeGateProps) {
+  const { accepted, accept } = useAgeConsent({ remember });
   const [revealing, setRevealing] = useState(false);
   const [refused, setRefused] = useState(false);
   const titleId = useId();
@@ -132,6 +146,12 @@ export function AgeGate({ children, exitUrl = 'about:blank' }: AgeGateProps) {
     const timer = window.setTimeout(() => leaveSite(exitUrl), REFUSAL_MS);
     return () => window.clearTimeout(timer);
   }, [refused, exitUrl]);
+
+  const asking = !accepted && !revealing;
+  useEffect(() => {
+    if (asking)
+      sounds.play('stamp', STRIKE.delayMs + STRIKE.durationMs * STRIKE.hitAt);
+  }, [asking]);
 
   if (revealing) {
     return (
@@ -164,23 +184,27 @@ export function AgeGate({ children, exitUrl = 'about:blank' }: AgeGateProps) {
               {AGE_DECLARATION}
             </p>
             <div className="flex gap-12">
-              <button
-                type="button"
-                autoFocus
-                disabled={refused}
-                onClick={onYes}
-                className={BUTTON}
-              >
-                OUI
-              </button>
-              <button
-                type="button"
-                disabled={refused}
-                onClick={() => setRefused(true)}
-                className={BUTTON}
-              >
-                NON
-              </button>
+              <CircledLink asChild reveal="hover" shape={1} className={BUTTON}>
+                <button
+                  type="button"
+                  autoFocus
+                  disabled={refused}
+                  onPointerEnter={() => sounds.play('hover')}
+                  onClick={onYes}
+                >
+                  OUI
+                </button>
+              </CircledLink>
+              <CircledLink asChild reveal="hover" shape={2} className={BUTTON}>
+                <button
+                  type="button"
+                  disabled={refused}
+                  onPointerEnter={() => sounds.play('hover')}
+                  onClick={() => setRefused(true)}
+                >
+                  NON
+                </button>
+              </CircledLink>
             </div>
           </div>
         </Envelope>

@@ -17,3 +17,5 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
+/** The envelope comes back on every arrival: OUI is not kept. */
+export const AlwaysAsk: Story = { args: { remember: false } };

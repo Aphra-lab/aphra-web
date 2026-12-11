@@ -39,6 +39,18 @@ export { Header } from './components/Header/Header';
 export { TAGLINE } from './components/Header/tagline';
 export type { HeaderProps } from './components/Header/Header';
 
+export { Menu, MenuItem } from './components/Menu/Menu';
+export type { MenuItemProps, MenuProps } from './components/Menu/Menu';
+
+export { RingedWord } from './components/RingedWord/RingedWord';
+export type { RingedWordProps } from './components/RingedWord/RingedWord';
+
+export { MarkerScale } from './components/MarkerScale/MarkerScale';
+export type {
+  Marker,
+  MarkerScaleProps,
+} from './components/MarkerScale/MarkerScale';
+
 export { LetterPage } from './components/LetterPage/LetterPage';
 export type { LetterPageProps } from './components/LetterPage/LetterPage';
 
@@ -47,3 +59,6 @@ export type { AgeGateProps } from './components/AgeGate/AgeGate';
 
 export { EnvelopeReveal } from './components/EnvelopeReveal/EnvelopeReveal';
 export type { EnvelopeRevealProps } from './components/EnvelopeReveal/EnvelopeReveal';
+
+export { sounds } from './sound/sounds';
+export type { SoundName } from './sound/sounds';

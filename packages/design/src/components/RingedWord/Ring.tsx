@@ -1,11 +1,11 @@
-import { cn } from '../utils/cn';
+import { cn } from '../../utils/cn';
 
 export interface RingProps {
   filled?: boolean;
   className?: string;
 }
 
-/** A drawn circle: letter rings, marker dots and the custom cursor share it. */
+/** A drawn circle, empty or inked: letter rings and marker dots share it. */
 export function Ring({ filled = false, className }: RingProps) {
   return (
     <svg

@@ -59,4 +59,24 @@ describe('CircledLink', () => {
 
     expect(screen.getByRole('link', { name: 'contacter' })).toHaveFocus();
   });
+
+  it('hides the ellipse until hover or keyboard focus with reveal="hover"', () => {
+    render(
+      <>
+        <CircledLink href="#a">toujours</CircledLink>
+        <CircledLink href="#b" reveal="hover">
+          au survol
+        </CircledLink>
+      </>,
+    );
+
+    const always = screen.getByRole('link', { name: 'toujours' });
+    const onHover = screen.getByRole('link', { name: 'au survol' });
+    expect(always.querySelector('svg')).not.toHaveClass('opacity-0');
+    expect(onHover.querySelector('svg')).toHaveClass(
+      'opacity-0',
+      'group-hover:opacity-100',
+      'group-focus-visible:opacity-100',
+    );
+  });
 });

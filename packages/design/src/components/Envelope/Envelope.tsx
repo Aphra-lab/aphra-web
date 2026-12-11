@@ -10,6 +10,7 @@ import {
 import card from '../../../assets/envelope-card.webp?url';
 import eyeletBottom from '../../../assets/envelope-eyelet-bottom.webp?url';
 import eyeletTop from '../../../assets/envelope-eyelet-top.webp?url';
+import { sounds } from '../../sound/sounds';
 import { cn } from '../../utils/cn';
 import { Logomark } from '../Logomark/Logomark';
 import {
@@ -197,6 +198,10 @@ export function Envelope({
   const grainId = `aphra-grain-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const opening = state === 'opening';
   const cordRef = useCord(opening);
+
+  useEffect(() => {
+    if (opening) sounds.play('string', CORD_TIMING.grab);
+  }, [opening]);
 
   return (
     <div className="relative aspect-[566/773] w-full perspective-distant">

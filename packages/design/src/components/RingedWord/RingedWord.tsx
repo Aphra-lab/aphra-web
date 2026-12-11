@@ -1,22 +1,22 @@
-import { cn } from '../utils/cn';
+import { cn } from '../../utils/cn';
 import { Ring } from './Ring';
 
-export interface CircledWordProps {
+export interface RingedWordProps {
   children: string;
-  as?: 'h1' | 'h2' | 'p';
+  as?: 'h1' | 'h2' | 'h3' | 'p';
   className?: string;
 }
 
-/** A title with each letter in its own ring, as in the site plan. */
-export function CircledWord({
+/** A title with each letter in its own ring. It is read as one word. */
+export function RingedWord({
   children,
   as: Tag = 'h2',
   className,
-}: CircledWordProps) {
+}: RingedWordProps) {
   return (
     <Tag
       aria-label={children}
-      className={cn('flex justify-center font-mono text-ink', className)}
+      className={cn('flex font-mono text-nav text-ink', className)}
     >
       {[...children.toUpperCase()].map((letter, i) => (
         <span

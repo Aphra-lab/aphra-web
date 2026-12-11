@@ -1,13 +1,16 @@
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 
 import { AGE_CONSENT_KEY } from '@aphralab/design';
 
 import App from '../../src/App';
 
-function visit(path: string, { consent = true } = {}) {
-  if (consent) window.localStorage.setItem(AGE_CONSENT_KEY, '2026-12-09');
+/** Arrives on a path, answers OUI and skips the opening of the envelope. */
+async function visit(path: string) {
   window.history.pushState({}, '', path);
-  return render(<App />);
+  render(<App />);
+  await userEvent.click(screen.getByRole('button', { name: 'OUI' }));
+  await userEvent.keyboard('{Enter}');
 }
 
 describe('App routes', () => {
@@ -17,68 +20,76 @@ describe('App routes', () => {
   });
 
   it('asks for the legal age before showing the site', () => {
-    visit('/', { consent: false });
+    window.history.pushState({}, '', '/');
+    render(<App />);
 
     expect(screen.getByRole('dialog')).toBeInTheDocument();
     expect(screen.queryByText(/Bienvenue/)).toBeNull();
   });
 
-  it('renders the letter on /', () => {
-    visit('/');
+  it('shows the envelope on every arrival, even after a first OUI', () => {
+    window.localStorage.setItem(AGE_CONSENT_KEY, '2026-12-09');
+    window.history.pushState({}, '', '/recettes');
+    render(<App />);
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Recettes' })).toBeNull();
+  });
+
+  it('renders the letter on /', async () => {
+    await visit('/');
 
     expect(screen.getByText(/Bienvenue/)).toBeInTheDocument();
+    expect(window.localStorage.getItem(AGE_CONSENT_KEY)).toBeNull();
   });
 
   it.each([
     ['/technique', 'La technique'],
     ['/recettes', 'Recettes'],
     ['/articles', 'Articles'],
-  ])('renders %s', (path, title) => {
-    visit(path);
+    ['/contact', 'Contact'],
+    ['/recettes/vodka-tomate', 'Recettes'],
+    ['/technique/procede', 'La technique'],
+  ])('renders %s', async (path, title) => {
+    await visit(path);
 
     expect(
       screen.getByRole('heading', { level: 1, name: title }),
-    ).toBeVisible();
-  });
-
-  it('renders a recipe page', () => {
-    visit('/recettes/vodka-tomate');
-
-    expect(
-      screen.getByRole('heading', { level: 1, name: /Vodka tomate/ }),
     ).toBeInTheDocument();
   });
 
-  it('renders a technique topic', () => {
-    visit('/technique/procede');
+  it('renders a recipe page', async () => {
+    await visit('/recettes/vodka-tomate');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Procédé' }),
+      screen.getByRole('heading', { level: 2, name: /Vodka tomate/ }),
     ).toBeInTheDocument();
   });
 
-  it('renders the contact page', () => {
-    visit('/contact');
+  it('renders a technique topic', async () => {
+    await visit('/technique/procede');
 
     expect(
-      screen.getByRole('heading', { level: 1, name: 'Contact' }),
+      screen.getByRole('heading', { level: 2, name: 'Procédé' }),
     ).toBeInTheDocument();
   });
 
-  it('sends unknown paths to /', () => {
-    visit('/boutique');
+  it('sends unknown paths to /', async () => {
+    await visit('/boutique');
 
     expect(window.location.pathname).toBe('/');
     expect(screen.getByText(/Bienvenue/)).toBeInTheDocument();
   });
 
-  it('sends unknown recipes and topics back to their list', () => {
-    visit('/recettes/whisky');
+  it('sends unknown recipes back to the list', async () => {
+    await visit('/recettes/whisky');
+
     expect(window.location.pathname).toBe('/recettes');
   });
 
-  it('sends unknown technique topics back to the technique page', () => {
-    visit('/technique/inconnu');
+  it('sends unknown technique topics back to the technique page', async () => {
+    await visit('/technique/inconnu');
+
     expect(window.location.pathname).toBe('/technique');
   });
 });

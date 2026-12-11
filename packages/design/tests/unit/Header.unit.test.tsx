@@ -38,4 +38,47 @@ describe('Header', () => {
 
     expect(screen.getByText('——————')).toBeInTheDocument();
   });
+
+  it('shows a page title in place of the tagline', () => {
+    render(
+      <Header menuOpen={false} onMenuToggle={vi.fn()} title="La technique" />,
+    );
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'La technique' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/BOISSON DU XVIIe/)).toBeNull();
+  });
+
+  it('shows the menu only while it is open', () => {
+    const menu = <nav aria-label="Menu" id="m" />;
+    const { rerender } = render(
+      <Header menuOpen={false} onMenuToggle={vi.fn()} menu={menu} menuId="m" />,
+    );
+    expect(screen.queryByRole('navigation')).toBeNull();
+    expect(screen.getByRole('button', { name: 'MENU' })).toHaveAttribute(
+      'aria-controls',
+      'm',
+    );
+
+    rerender(<Header menuOpen onMenuToggle={vi.fn()} menu={menu} menuId="m" />);
+
+    expect(
+      screen.getByRole('navigation', { name: 'Menu' }),
+    ).toBeInTheDocument();
+  });
+
+  it('puts the logo inside the home link', () => {
+    render(
+      <Header
+        menuOpen={false}
+        onMenuToggle={vi.fn()}
+        home={<a href="/" aria-label="Aphra, accueil" />}
+      />,
+    );
+
+    const home = screen.getByRole('link', { name: 'Aphra, accueil' });
+    expect(home).toHaveAttribute('href', '/');
+    expect(home.querySelector('[role="img"], img, svg, span')).not.toBeNull();
+  });
 });

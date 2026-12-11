@@ -18,11 +18,16 @@ function writeConsent() {
   }
 }
 
-export function useAgeConsent() {
-  const [accepted, setAccepted] = useState(readConsent);
+export interface AgeConsentOptions {
+  /** false asks again on every arrival: nothing is read from or kept in storage. */
+  remember?: boolean;
+}
+
+export function useAgeConsent({ remember = true }: AgeConsentOptions = {}) {
+  const [accepted, setAccepted] = useState(() => remember && readConsent());
   const accept = useCallback(() => {
-    writeConsent();
+    if (remember) writeConsent();
     setAccepted(true);
-  }, []);
+  }, [remember]);
   return { accepted, accept };
 }

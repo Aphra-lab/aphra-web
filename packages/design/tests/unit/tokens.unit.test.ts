@@ -40,6 +40,13 @@ describe('colour tokens', () => {
     expect(css).not.toMatch(/url\(/);
   });
 
+  it('loads the stencil face of the INTERDIT stamp from its package', () => {
+    expect(css).toContain(
+      "@import '@fontsource/stardos-stencil/latin-700.css';",
+    );
+    expect(css).toMatch(/--font-stamp:\s*'Stardos Stencil'/);
+  });
+
   it('names the smooth script style, also without a font file', () => {
     expect(css).toContain('--font-script-smooth:');
     expect(css).toContain("'Magnolia Cora Smooth Script'");

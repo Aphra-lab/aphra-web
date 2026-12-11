@@ -11,11 +11,14 @@ export type { CircledLinkShape };
 export interface CircledLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   asChild?: boolean;
   shape?: CircledLinkShape;
+  /** `hover` draws the ellipse only under the pointer or keyboard focus. */
+  reveal?: 'always' | 'hover';
 }
 
 export function CircledLink({
   asChild = false,
   shape = 1,
+  reveal = 'always',
   className,
   children,
   ...props
@@ -35,7 +38,11 @@ export function CircledLink({
         aria-hidden="true"
         viewBox="0 0 130 40"
         preserveAspectRatio="none"
-        className="pointer-events-none absolute -top-2 -left-3 h-[calc(100%+1rem)] w-[calc(100%+1.5rem)] overflow-visible"
+        className={cn(
+          'pointer-events-none absolute -top-2 -left-3 h-[calc(100%+1rem)] w-[calc(100%+1.5rem)] overflow-visible',
+          reveal === 'hover' &&
+            'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
+        )}
       >
         <path
           d={ELLIPSES[shape]}

@@ -1,11 +1,11 @@
 import type { ReactNode } from 'react';
 import { Link, Navigate, useParams } from 'react-router';
 
-import { CircledLink } from '@aphralab/design';
+import { CircledLink, MarkerScale } from '@aphralab/design';
 
+import { Face } from '../components/Face';
 import { PageShell } from '../components/PageShell';
-import { Ring } from '../components/Ring';
-import { MARKER_MAX, SITE_RECIPES, findRecipe } from '../content/recipes';
+import { SITE_RECIPES, findRecipe } from '../content/recipes';
 
 function BinderRing() {
   return (
@@ -44,7 +44,7 @@ export default function Recipe() {
   const next = SITE_RECIPES[(index + 1) % SITE_RECIPES.length];
 
   return (
-    <PageShell title="Recettes" titleTo="/recettes">
+    <PageShell title="Recettes">
       <article className="relative mx-auto grid max-w-4xl border border-ink md:grid-cols-2">
         <div className="relative flex min-h-[26rem] items-center justify-center p-8 md:border-r md:border-ink">
           <img
@@ -69,12 +69,12 @@ export default function Recipe() {
         </div>
 
         <div className="relative px-6 pt-8 pb-12 md:pl-14">
-          <h1 className="flex items-baseline justify-between border border-ink px-3 py-1.5 font-mono text-caption uppercase">
+          <h2 className="flex items-baseline justify-between border border-ink px-3 py-1.5 font-mono text-caption uppercase">
             {recipe.name}
             <span className="font-script text-nav normal-case">
               {recipe.volume}
             </span>
-          </h1>
+          </h2>
 
           <div className="mt-2 border-t border-ink">
             <Row heading>Description</Row>
@@ -96,39 +96,17 @@ export default function Recipe() {
               aria-label="Marqueurs"
               className="flex-1 border border-ink"
             >
-              <h2 className="flex items-baseline justify-between gap-2 border-b border-ink px-3 py-1.5 font-mono text-caption uppercase">
+              <h3 className="flex items-baseline justify-between gap-2 border-b border-ink px-3 py-1.5 font-mono text-caption uppercase">
                 Marqueurs
                 <span className="font-script text-caption">
                   {recipe.markersTitle}
                 </span>
-              </h2>
-              <dl className="space-y-1 px-3 py-2 font-mono text-caption">
-                {recipe.markers.map((marker) => (
-                  <div key={marker.label} className="flex items-center gap-3">
-                    <dt className="w-24">{marker.label}</dt>
-                    <dd className="flex">
-                      <span className="sr-only">
-                        {marker.value} sur {MARKER_MAX}
-                      </span>
-                      {Array.from({ length: MARKER_MAX }, (_, i) => (
-                        <Ring
-                          key={i}
-                          filled={i < marker.value}
-                          className="-ml-px size-3.5 first:ml-0"
-                        />
-                      ))}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
+              </h3>
+              <MarkerScale markers={recipe.markers} className="px-3 py-2" />
             </section>
-            <img
-              src="/images/visage-5.webp"
-              width={391}
-              height={400}
-              alt=""
-              className="hidden w-14 border border-ink p-1 sm:block"
-            />
+            <span className="hidden border border-ink p-1 sm:block">
+              <Face face={6} className="block size-11" />
+            </span>
           </div>
 
           <span className="absolute right-4 bottom-3 font-mono text-caption">
