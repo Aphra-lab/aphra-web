@@ -85,7 +85,7 @@ describe('Envelope', () => {
     expect(slot).toHaveClass(
       'top-[6%]',
       'aspect-[210/297]',
-      'motion-safe:animate-letter-rise',
+      'motion-safe:animate-letter-front',
     );
     expect(slot).toHaveTextContent('La lettre');
     expect(slot.querySelector('img')).toBeNull();

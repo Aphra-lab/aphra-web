@@ -7,6 +7,7 @@ import {
   COPY_AT_MS,
   COPY_AT_NO_CORD_MS,
   LEAVE_MS,
+  OPEN_NO_CORD_MS,
   REVEAL_FALLBACK_MS,
   ZOOM_MS,
 } from '../../src/components/EnvelopeReveal/EnvelopeReveal';
@@ -64,7 +65,7 @@ describe('EnvelopeReveal', () => {
     const slot = part(container, 'card');
     expect(slot).toHaveClass(
       'aspect-[210/297]',
-      'motion-safe:animate-letter-rise',
+      'motion-safe:animate-letter-front',
     );
     expect(slot.querySelector('[data-part="letter"]')).toBeNull();
 
@@ -82,39 +83,46 @@ describe('EnvelopeReveal', () => {
     );
   });
 
-  it('lets the envelope leave, then grows the letter onto the page', () => {
+  it('goes in three beats: open, letter out as the envelope drops, zoom', () => {
     vi.useFakeTimers();
     reduceMotion(false);
+    vi.stubGlobal('innerWidth', 1000);
+    vi.stubGlobal('innerHeight', 800);
     const onDone = vi.fn();
     const page = hiddenPage();
     const { container } = render(
-      <EnvelopeReveal onDone={onDone} page={() => page} />,
+      <EnvelopeReveal cord={false} onDone={onDone} page={() => page} />,
     );
-    advance(COPY_AT_MS);
     const slot = part(container, 'card');
     slot.getBoundingClientRect = () =>
-      ({ left: 400, top: 100, width: 369, height: 522 }) as DOMRect;
+      ({ left: 400, top: 200, width: 369, height: 522 }) as DOMRect;
+    part(container, 'flap').getBoundingClientRect = () =>
+      ({ top: 50 }) as DOMRect;
+    Object.defineProperty(slot, 'offsetWidth', { value: 738 });
 
-    fireEvent.animationEnd(slot, { animationName: 'letter-front' });
+    advance(OPEN_NO_CORD_MS - 10);
+    expect(part(container, 'envelope-exit').style.transform).toBe('');
+
+    // Both start together, last as long and share the same curve.
+    advance(10);
+    const exit = part(container, 'envelope-exit');
+    expect(exit.style.transform).toBe('translateY(760px)');
+    // Drawn at half size: 315.5 - 400 and 139 - 200 - 760, doubled.
+    expect(slot.style.transform).toBe('translate(-169px, -1642px)');
+    expect(exit.style.transition).toContain(`${LEAVE_MS}ms`);
+    expect(slot.style.transition).toBe(exit.style.transition);
     expect(container.querySelector('[data-part="flight"]')).toBeNull();
 
-    fireEvent.animationEnd(slot, { animationName: 'letter-rise' });
-
-    expect(slot).toHaveClass('invisible');
-    const sheet = part(container, 'sheet');
-    expect(part(container, 'flight')).toHaveAttribute('aria-hidden', 'true');
-    expect(sheet.style.transform).toBe('scale(0.5)');
-    expect(part(container, 'envelope-exit')).not.toHaveClass(
-      'translate-y-[130vh]',
-    );
-
-    advance(50);
-    expect(part(container, 'envelope-exit')).toHaveClass('translate-y-[130vh]');
-    expect(sheet.style.transform).toMatch(/^translate\(.+\) scale\(0\.5\)$/);
-
+    // The zoom follows at once, from where the letter stopped.
     advance(LEAVE_MS);
-    // The sheet ends where the strip is on the page: 131 px from the left, at the top.
-    expect(sheet.style.transform).toBe('translate(-269px, -100px) scale(1)');
+    const sheet = part(container, 'sheet');
+    expect(slot).toHaveClass('invisible');
+    expect(sheet.style.left).toBe('315.5px');
+    expect(sheet.style.top).toBe('139px');
+    expect(sheet.style.transform).toBe('scale(0.5)');
+
+    advance(20);
+    expect(sheet.style.transform).toBe('translate(-184.5px, -139px) scale(1)');
     expect(onDone).not.toHaveBeenCalled();
 
     advance(ZOOM_MS);
@@ -144,7 +152,7 @@ describe('EnvelopeReveal', () => {
 
     expect(container.querySelector('[data-cord]')).toBeNull();
     expect(part(container, 'flap').style.animationDelay).toBe('150ms');
-    expect(part(container, 'card').style.animationDelay).toBe('690ms, 490ms');
+    expect(part(container, 'card').style.animationDelay).toBe('490ms');
 
     advance(COPY_AT_NO_CORD_MS);
     expect(part(container, 'letter')).toHaveTextContent('AphraBienvenue');

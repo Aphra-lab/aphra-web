@@ -10,6 +10,7 @@ import {
 
 import { ARRIVE_MS, REFUSAL_MS } from '../../src/components/AgeGate/AgeGate';
 import { leaveSite } from '../../src/consent/leaveSite';
+import { REVEAL_FALLBACK_MS } from '../../src/components/EnvelopeReveal/EnvelopeReveal';
 import { sounds } from '../../src/sound/sounds';
 
 vi.mock('../../src/consent/leaveSite', () => ({ leaveSite: vi.fn() }));
@@ -36,7 +37,8 @@ describe('AgeGate', () => {
       screen.getByRole('dialog', { name: AGE_DECLARATION }),
     ).toBeInTheDocument();
     expect(screen.queryByText('Le site')).toBeNull();
-    expect(screen.getByRole('button', { name: 'OUI' })).toHaveFocus();
+    // Nothing is outlined or circled before the visitor moves.
+    expect(screen.getByRole('dialog')).toHaveFocus();
     expect(screen.getByText(HEALTH_WARNING)).toHaveClass('text-paper');
   });
 
@@ -50,10 +52,11 @@ describe('AgeGate', () => {
     ).toBeInTheDocument();
   });
 
-  it('plays the envelope reveal after OUI, then shows the site', async () => {
+  it('plays the envelope reveal after OUI, then shows the site', () => {
+    vi.useFakeTimers();
     const { container } = renderGate();
 
-    await userEvent.click(screen.getByRole('button', { name: 'OUI' }));
+    fireEvent.click(screen.getByRole('button', { name: 'OUI' }));
 
     expect(screen.queryByRole('dialog')).toBeNull();
     expect(screen.getByRole('status')).toHaveTextContent(
@@ -67,13 +70,14 @@ describe('AgeGate', () => {
     expect(screen.getByText(HEALTH_WARNING)).toBeInTheDocument();
     expect(window.localStorage.getItem(AGE_CONSENT_KEY)).not.toBeNull();
 
-    const card = container.querySelector('[data-part="card"]');
-    if (!card) throw new Error('card not found');
-    fireEvent.animationEnd(card);
+    act(() => {
+      vi.advanceTimersByTime(REVEAL_FALLBACK_MS);
+    });
 
     expect(site).not.toHaveAttribute('inert');
     expect(site).not.toHaveAttribute('aria-hidden');
     expect(screen.getByText('Le site')).toBeInTheDocument();
+    vi.useRealTimers();
   });
 
   it('shows the site at once when consent is stored', () => {

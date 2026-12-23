@@ -49,15 +49,28 @@ export function GateScreen({
   clip?: boolean;
   warning?: boolean;
 }) {
-  const dialog = labelledBy
-    ? { role: 'dialog', 'aria-modal': true, 'aria-labelledby': labelledBy }
+  const root = useRef<HTMLDivElement>(null);
+  const asks = labelledBy !== undefined;
+  // The dialog takes the focus, not OUI: nothing is outlined or circled until
+  // the visitor moves the pointer or presses Tab.
+  useEffect(() => {
+    if (asks) root.current?.focus();
+  }, [asks]);
+  const dialog = asks
+    ? {
+        role: 'dialog',
+        'aria-modal': true,
+        'aria-labelledby': labelledBy,
+        tabIndex: -1,
+      }
     : {};
   return (
     <div
       {...dialog}
+      ref={root}
       data-part="gate"
       className={cn(
-        'fixed inset-0 z-40',
+        'fixed inset-0 z-40 outline-none',
         clip ? 'overflow-hidden' : 'overflow-y-auto',
         BACKDROPS[backdrop],
       )}
@@ -268,7 +281,6 @@ export function AgeGate({
               <CircledLink asChild reveal="hover" shape={1} className={BUTTON}>
                 <button
                   type="button"
-                  autoFocus
                   disabled={refused}
                   onPointerEnter={() => sounds.play('hover')}
                   onClick={onYes}

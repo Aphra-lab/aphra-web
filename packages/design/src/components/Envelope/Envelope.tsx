@@ -4,6 +4,7 @@ import {
   useRef,
   type AnimationEventHandler,
   type ComponentProps,
+  type CSSProperties,
   type ReactNode,
 } from 'react';
 
@@ -37,6 +38,8 @@ export interface EnvelopeProps {
    */
   holds?: 'card' | 'letter';
   letter?: ReactNode;
+  /** Moves the letter out of the pocket (EnvelopeReveal). */
+  letterStyle?: CSSProperties;
   /** false leaves the cord out: the flap opens at once. */
   cord?: boolean;
 }
@@ -208,6 +211,7 @@ export function Envelope({
   cardTaken = false,
   holds = 'card',
   letter,
+  letterStyle,
   cord = true,
 }: EnvelopeProps) {
   const grainId = `aphra-grain-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
@@ -266,7 +270,7 @@ export function Envelope({
             : 'top-[33%] left-[8.92%] aspect-[465/165] w-[82.16%]',
           opening &&
             (holds === 'letter'
-              ? 'motion-safe:animate-letter-rise motion-reduce:animate-fade-in'
+              ? 'motion-safe:animate-letter-front motion-reduce:animate-fade-in'
               : 'motion-safe:animate-card-rise motion-reduce:-translate-y-[113%] motion-reduce:animate-fade-in'),
           cardTaken && 'invisible',
         )}
@@ -275,8 +279,9 @@ export function Envelope({
             ? {
                 animationDelay:
                   holds === 'letter'
-                    ? `${3500 - early}ms, ${3300 - early}ms`
+                    ? `${3300 - early}ms`
                     : `${3440 - early}ms`,
+                ...letterStyle,
               }
             : undefined
         }
