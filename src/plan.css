@@ -52,10 +52,11 @@
 
 @media (width >= 80rem) {
   .plan {
+    /* 0.001px: Firefox cuts lengths to 1/60 px, and 1px became 0.983px. */
     /* 13rem: the header, the health warning and the space around it. */
     --u: min(
       1px,
-      calc(100vw / var(--fit, 1920)),
+      calc(100vw / var(--fit, 1920) + 0.001px),
       calc((100dvh - 13rem) / var(--tall, 1))
     );
     position: relative;

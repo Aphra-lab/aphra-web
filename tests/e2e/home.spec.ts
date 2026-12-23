@@ -37,21 +37,24 @@ test.describe('Site', () => {
     await page.goto('/');
     await page.getByRole('button', { name: 'OUI' }).click();
 
-    // The page fades in above the letter once the letter lies on it.
-    await page.locator('[data-part="site"].z-50').waitFor({ timeout: 10000 });
-    for (const selector of ['header [role="img"]', 'main p >> nth=0']) {
-      const copy = await page
-        .locator(`[data-part="flight"] ${selector}`)
-        .boundingBox();
-      const real = await page
-        .locator(`[data-part="site"] ${selector}`)
-        .boundingBox();
-      expect(copy).not.toBeNull();
-      expect(real).not.toBeNull();
-      for (const side of ['x', 'y', 'width', 'height'] as const)
-        expect(
-          Math.abs((copy?.[side] ?? 0) - (real?.[side] ?? 99)),
-        ).toBeLessThan(1);
+    // The page fades in above the letter for half a second once the letter lies
+    // on it: every box is read in the same frame.
+    const boxes = await page.waitForFunction(() => {
+      if (!document.querySelector('[data-part="site"].z-50')) return null;
+      const box = (selector: string) => {
+        const rect = document.querySelector(selector)?.getBoundingClientRect();
+        return rect ? [rect.x, rect.y, rect.width, rect.height] : [];
+      };
+      return ['header [role="img"]', 'main p'].map((selector) => ({
+        copy: box(`[data-part="flight"] ${selector}`),
+        real: box(`[data-part="site"] ${selector}`),
+      }));
+    });
+    for (const { copy, real } of (await boxes.jsonValue()) ?? []) {
+      expect(copy).toHaveLength(4);
+      copy.forEach((value, i) => {
+        expect(Math.abs(value - real[i])).toBeLessThan(1);
+      });
     }
     await expect(page.locator('[data-part="gate"]')).toHaveCount(0);
     await expect(page.getByText(/Bienvenue/)).toBeVisible();
@@ -73,10 +76,14 @@ test.describe('Site', () => {
     await expect(typed.locator('span span').first()).toBeVisible({
       timeout: 10000,
     });
-    await expect(page.locator('address span span').last()).toBeHidden();
+    await expect(
+      page.locator('[data-part="site"] address span span').last(),
+    ).toBeHidden();
 
     await page.keyboard.press('Escape');
-    await expect(page.locator('address')).toContainText('94200 Ivry sur Seine');
+    await expect(page.locator('[data-part="site"] address')).toContainText(
+      '94200 Ivry sur Seine',
+    );
     await expect(typed.locator('span span')).toHaveCount(0);
   });
 

@@ -49,7 +49,7 @@ export default function Contact() {
       height={845}
       fit={1480}
       oneScreen
-      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 py-2 md:grid md:grid-cols-2 md:items-center md:gap-12 xl:flex-none [--u:0.7px] md:grid-cols-2 xl:block xl:max-w-none [--min:13px] xl:[--u:min(1px,calc(100vw/1480),calc((100dvh-13rem)/845))]"
+      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 py-2 md:grid md:grid-cols-2 md:items-center md:gap-12 xl:flex-none [--u:0.7px] md:grid-cols-2 xl:block xl:max-w-none [--min:13px] xl:[--u:min(1px,calc(100vw/1480_+_0.001px),calc((100dvh-13rem)/845))]"
     >
       <div className="flex flex-col gap-4 font-mono md:gap-8 text-body font-light xl:contents">
         <div className="plan-at" style={at(268.4, 382 - PLAN_TOP)}>
