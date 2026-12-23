@@ -76,7 +76,7 @@ test.describe('Site', () => {
     await expect(page.locator('address span span').last()).toBeHidden();
 
     await page.keyboard.press('Escape');
-    await expect(page.getByText(/94200 Ivry sur Seine/)).toBeVisible();
+    await expect(page.locator('address')).toContainText('94200 Ivry sur Seine');
     await expect(typed.locator('span span')).toHaveCount(0);
   });
 
@@ -100,7 +100,7 @@ test.describe('Site', () => {
       box.forEach((value, i) => {
         expect(
           Math.abs((found[i] ?? 0) - value),
-          `${path} ${selector}`,
+          `${path} ${selector} ${JSON.stringify(real)}`,
         ).toBeLessThan(1.5);
       });
     }
@@ -115,17 +115,18 @@ test.describe('Site', () => {
     await expect(page.getByText(/Bienvenue/)).toBeHidden();
   });
 
-  test('circles OUI on hover and keeps the normal cursor', async ({ page }) => {
+  test('leaves OUI bare until the pointer reaches it', async ({ page }) => {
     await page.goto('/');
     const oui = page.getByRole('button', { name: 'OUI' });
-    await page.getByRole('button', { name: 'NON' }).focus();
-    await page.mouse.move(0, 0);
+    await expect(page.getByRole('dialog')).toBeFocused();
+    await expect(oui).toHaveCSS('outline-style', 'none');
     await expect(oui.locator('svg')).toHaveCSS('opacity', '0');
 
     await oui.hover();
 
     await expect(oui.locator('svg')).toHaveCSS('opacity', '1');
-    await expect(page.locator('html')).toHaveCSS('cursor', 'auto');
+    await expect(page.locator('html')).toHaveCSS('cursor', /svg/);
+    await expect(oui).toHaveCSS('cursor', /svg.*pointer/);
   });
 
   test('circles the links of the letter', async ({ page }) => {
@@ -209,6 +210,30 @@ test.describe('Site', () => {
       ).toBeLessThanOrEqual(0);
     });
   }
+
+  for (const [width, height] of [
+    [1920, 950],
+    [1366, 650],
+    [1280, 720],
+    [1024, 768],
+    [768, 1024],
+    [390, 844],
+    [375, 667],
+  ])
+    test(`shows the whole contact page at ${width} x ${height}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      await enter(page, '/contact');
+
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollHeight - window.innerHeight,
+        ),
+      ).toBeLessThanOrEqual(0);
+      const photo = await page.locator('main img').boundingBox();
+      expect(photo?.height ?? 0).toBeGreaterThan(150);
+    });
 
   test('declares the link preview metadata', async ({ page }) => {
     await page.goto('/');

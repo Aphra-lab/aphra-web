@@ -24,7 +24,7 @@ function Circled({
   return (
     <a
       href={href}
-      className="relative inline-block leading-[0.92] font-medium whitespace-nowrap outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ink"
+      className="relative inline-block [--u:0.62px] xl:[--u:calc(1em/22)] leading-[0.92] font-medium whitespace-nowrap outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ink"
     >
       {children}
       <PenCircle stroke={stroke} className={`absolute ${className}`} />
@@ -46,11 +46,12 @@ export default function Contact() {
   return (
     <PageShell
       title="Contact"
-      height={850}
+      height={845}
       fit={1480}
-      className="mx-auto grid max-w-6xl items-center gap-12 [--u:0.7px] md:grid-cols-2 xl:block xl:max-w-none xl:[--u:min(1px,calc(100vw/1480))]"
+      oneScreen
+      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 py-2 md:grid md:grid-cols-2 md:items-center md:gap-12 xl:flex-none [--u:0.7px] md:grid-cols-2 xl:block xl:max-w-none [--min:13px] xl:[--u:min(1px,calc(100vw/1480),calc((100dvh-13rem)/845))]"
     >
-      <div className="flex flex-col gap-8 font-mono text-body font-light xl:contents">
+      <div className="flex flex-col gap-4 font-mono md:gap-8 text-body font-light xl:contents">
         <div className="plan-at" style={at(268.4, 382 - PLAN_TOP)}>
           <RingedWord
             as="h2"
@@ -94,14 +95,19 @@ export default function Contact() {
           </Circled>
         </p>
       </div>
-      <img
-        src="/images/contact-citron.webp"
-        width={669}
-        height={977}
-        alt="Un homme en costume beige, la tête cachée par un citron à lunettes de soleil, lit le journal dans un parc."
+      {/* The picture takes the height the text leaves, whatever the screen. */}
+      <div
+        className="plan-at relative min-h-36 flex-1 md:h-full"
         style={at(1061.2, 206.4 - PLAN_TOP, 539.2, 787.5)}
-        className="plan-at mx-auto h-auto max-h-[75vh] w-auto max-w-full xl:max-h-none xl:max-w-none"
-      />
+      >
+        <img
+          src="/images/contact-citron.webp"
+          width={669}
+          height={977}
+          alt="Un homme en costume beige, la tête cachée par un citron à lunettes de soleil, lit le journal dans un parc."
+          className="absolute inset-0 size-full object-contain"
+        />
+      </div>
     </PageShell>
   );
 }
