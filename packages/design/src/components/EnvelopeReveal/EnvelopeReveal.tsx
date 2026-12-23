@@ -7,12 +7,15 @@ import {
 } from 'react';
 
 import { cn } from '../../utils/cn';
+import { CORD_TIMING, NO_CORD_LEAD_MS } from '../Envelope/cord';
 import { Envelope } from '../Envelope/Envelope';
 import { FitWidth, LetterSheet } from './LetterSheet';
 import { letterSlice, type Slice } from './slice';
 
 /** The page is copied onto the sheet just before the flap opens. */
 export const COPY_AT_MS = 2600;
+/** Without the cord the flap opens at once: the page is copied at once too. */
+export const COPY_AT_NO_CORD_MS = 30;
 /** The envelope drops out of the screen while the letter glides to the centre. */
 export const LEAVE_MS = 650;
 /** The letter grows until it lies exactly on the page it is a copy of. */
@@ -46,6 +49,8 @@ export interface EnvelopeRevealProps {
    * Without it the small card comes out and the reveal ends there.
    */
   page?: () => HTMLElement | null;
+  /** false: an envelope without its cord, whose flap opens at once. */
+  cord?: boolean;
 }
 
 const reducedMotion = () =>
@@ -105,7 +110,11 @@ function FlyingLetter({
   );
 }
 
-export function EnvelopeReveal({ onDone, page }: EnvelopeRevealProps) {
+export function EnvelopeReveal({
+  onDone,
+  page,
+  cord = true,
+}: EnvelopeRevealProps) {
   const callbacks = useRef({ onDone, page });
   const finished = useRef(false);
   const [withLetter] = useState(() => page !== undefined && !reducedMotion());
@@ -138,13 +147,16 @@ export function EnvelopeReveal({ onDone, page }: EnvelopeRevealProps) {
   // Copy the page late: by then it has settled, and the flap is still closed.
   useEffect(() => {
     if (!withLetter) return;
-    const timer = window.setTimeout(() => {
-      const element = callbacks.current.page?.();
-      const slice = element ? letterSlice(element) : undefined;
-      if (element && slice) setSheet({ page: element, slice });
-    }, COPY_AT_MS);
+    const timer = window.setTimeout(
+      () => {
+        const element = callbacks.current.page?.();
+        const slice = element ? letterSlice(element) : undefined;
+        if (element && slice) setSheet({ page: element, slice });
+      },
+      cord ? COPY_AT_MS : COPY_AT_NO_CORD_MS,
+    );
     return () => window.clearTimeout(timer);
-  }, [withLetter]);
+  }, [withLetter, cord]);
 
   // placed → leaving → zooming → done, each step on its own timer.
   useEffect(() => {
@@ -195,9 +207,15 @@ export function EnvelopeReveal({ onDone, page }: EnvelopeRevealProps) {
         <div
           data-part="reveal"
           className="relative w-full origin-bottom motion-safe:animate-envelope-settle"
+          style={
+            cord
+              ? undefined
+              : { animationDelay: `${CORD_TIMING.flap - NO_CORD_LEAD_MS}ms` }
+          }
         >
           <Envelope
             state="opening"
+            cord={cord}
             onCardAnimationEnd={onCardEnd}
             cardTaken={phase !== 'opening'}
             holds={withLetter ? 'letter' : 'card'}

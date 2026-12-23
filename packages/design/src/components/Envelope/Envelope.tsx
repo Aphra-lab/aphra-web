@@ -15,6 +15,7 @@ import { Logomark } from '../Logomark/Logomark';
 import { ENVELOPE_CARD as card } from './card';
 import {
   CORD_TIMING,
+  NO_CORD_LEAD_MS,
   cordAt,
   cordPath,
   raisedPath,
@@ -36,6 +37,8 @@ export interface EnvelopeProps {
    */
   holds?: 'card' | 'letter';
   letter?: ReactNode;
+  /** false leaves the cord out: the flap opens at once. */
+  cord?: boolean;
 }
 
 const WIDTH = 566;
@@ -205,21 +208,27 @@ export function Envelope({
   cardTaken = false,
   holds = 'card',
   letter,
+  cord = true,
 }: EnvelopeProps) {
   const grainId = `aphra-grain-${useId().replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const opening = state === 'opening';
-  const cordRef = useCord(opening);
+  const cordRef = useCord(opening && cord);
+  const early = cord ? 0 : NO_CORD_LEAD_MS;
 
   useEffect(() => {
-    if (opening) sounds.play('string', CORD_TIMING.grab);
-  }, [opening]);
+    if (opening)
+      sounds.play(
+        cord ? 'string' : 'paper',
+        cord ? CORD_TIMING.grab : CORD_TIMING.flap - NO_CORD_LEAD_MS,
+      );
+  }, [opening, cord]);
 
   return (
     <div
       data-part="envelope"
       className="relative aspect-[566/773] w-full perspective-distant"
     >
-      {opening && (
+      {opening && cord && (
         <svg
           data-part="string-behind"
           aria-hidden="true"
@@ -261,6 +270,16 @@ export function Envelope({
               : 'motion-safe:animate-card-rise motion-reduce:-translate-y-[113%] motion-reduce:animate-fade-in'),
           cardTaken && 'invisible',
         )}
+        style={
+          opening
+            ? {
+                animationDelay:
+                  holds === 'letter'
+                    ? `${3500 - early}ms, ${3300 - early}ms`
+                    : `${3440 - early}ms`,
+              }
+            : undefined
+        }
       >
         {holds === 'letter' ? (
           letter
@@ -306,6 +325,11 @@ export function Envelope({
           'absolute inset-x-0 top-0 h-[29.5%] origin-top [transform-style:preserve-3d]',
           opening && 'motion-safe:animate-flap-open motion-reduce:hidden',
         )}
+        style={
+          opening
+            ? { animationDelay: `${CORD_TIMING.flap - early}ms` }
+            : undefined
+        }
       >
         <svg
           viewBox={`0 0 ${WIDTH} ${FLAP}`}
@@ -335,39 +359,41 @@ export function Envelope({
         </svg>
       </div>
 
-      <svg
-        ref={cordRef}
-        data-part="string"
-        aria-hidden="true"
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        className={cn(
-          'pointer-events-none absolute inset-0 z-30 size-full overflow-visible',
-          opening && 'motion-safe:animate-cord-clock motion-reduce:hidden',
-        )}
-      >
-        <svg data-cord="front" overflow="visible" {...WIDE}>
-          <path
-            data-cord="shadow"
-            d={shadowPath(TIED)}
-            fill="none"
-            strokeWidth={6}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeOpacity={0.26}
-            className="stroke-black blur-[2px]"
+      {cord && (
+        <svg
+          ref={cordRef}
+          data-part="string"
+          aria-hidden="true"
+          viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+          className={cn(
+            'pointer-events-none absolute inset-0 z-30 size-full overflow-visible',
+            opening && 'motion-safe:animate-cord-clock motion-reduce:hidden',
+          )}
+        >
+          <svg data-cord="front" overflow="visible" {...WIDE}>
+            <path
+              data-cord="shadow"
+              d={shadowPath(TIED)}
+              fill="none"
+              strokeWidth={6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeOpacity={0.26}
+              className="stroke-black blur-[2px]"
+            />
+            <Cord data-cord="string" d={cordPath(TIED.cord, TIED.from)} />
+          </svg>
+          <Eyelet
+            data-cord="over-bottom"
+            href={eyeletBottom}
+            box={BOX.eyeletBottom}
           />
-          <Cord data-cord="string" d={cordPath(TIED.cord, TIED.from)} />
+          <Eyelet data-cord="over-top" href={eyeletTop} box={BOX.eyeletTop} />
+          <svg data-cord="front" overflow="visible" {...WIDE}>
+            <Cord data-cord="raised" d={raisedPath(TIED)} />
+          </svg>
         </svg>
-        <Eyelet
-          data-cord="over-bottom"
-          href={eyeletBottom}
-          box={BOX.eyeletBottom}
-        />
-        <Eyelet data-cord="over-top" href={eyeletTop} box={BOX.eyeletTop} />
-        <svg data-cord="front" overflow="visible" {...WIDE}>
-          <Cord data-cord="raised" d={raisedPath(TIED)} />
-        </svg>
-      </svg>
+      )}
 
       {children && (
         <div className="absolute inset-x-[12%] bottom-[8%] z-30">

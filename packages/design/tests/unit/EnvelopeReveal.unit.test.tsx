@@ -5,6 +5,7 @@ import { EnvelopeReveal } from '@aphralab/design';
 
 import {
   COPY_AT_MS,
+  COPY_AT_NO_CORD_MS,
   LEAVE_MS,
   REVEAL_FALLBACK_MS,
   ZOOM_MS,
@@ -131,6 +132,22 @@ describe('EnvelopeReveal', () => {
     fireEvent.animationEnd(part(container, 'card'));
 
     expect(onDone).toHaveBeenCalledOnce();
+  });
+
+  it('opens at once without a cord, and copies the page at once', () => {
+    vi.useFakeTimers();
+    reduceMotion(false);
+    const page = hiddenPage();
+    const { container } = render(
+      <EnvelopeReveal cord={false} onDone={vi.fn()} page={() => page} />,
+    );
+
+    expect(container.querySelector('[data-cord]')).toBeNull();
+    expect(part(container, 'flap').style.animationDelay).toBe('150ms');
+    expect(part(container, 'card').style.animationDelay).toBe('690ms, 490ms');
+
+    advance(COPY_AT_NO_CORD_MS);
+    expect(part(container, 'letter')).toHaveTextContent('AphraBienvenue');
   });
 
   it('ignores the end of the flap animation', () => {

@@ -4,6 +4,7 @@ import { leaveSite } from '../../consent/leaveSite';
 import { useAgeConsent } from '../../consent/useAgeConsent';
 import { sounds } from '../../sound/sounds';
 import { cn } from '../../utils/cn';
+import { ArrivalContext } from '../Typewriter/arrival';
 import { CircledLink } from '../CircledLink/CircledLink';
 import { Envelope } from '../Envelope/Envelope';
 import { EnvelopeReveal } from '../EnvelopeReveal/EnvelopeReveal';
@@ -161,16 +162,25 @@ export interface AgeGateProps {
   remember?: boolean;
   /** The solid colour behind the envelope. */
   backdrop?: GateBackdrop;
+  /** false shows the envelope without its cord; the flap opens at once. */
+  cord?: boolean;
 }
 
 /** After OUI: the envelope opens over the hidden page, then the page fades in. */
 type Reveal = 'none' | 'opening' | 'arriving';
+
+const ARRIVAL = {
+  none: 'settled',
+  opening: 'hidden',
+  arriving: 'arriving',
+} as const;
 
 export function AgeGate({
   children,
   exitUrl = 'about:blank',
   remember = true,
   backdrop = 'black',
+  cord = true,
 }: AgeGateProps) {
   const { accepted, accept } = useAgeConsent({ remember });
   const [reveal, setReveal] = useState<Reveal>('none');
@@ -213,7 +223,7 @@ export function AgeGate({
             reveal === 'arriving' && 'z-50 motion-safe:animate-site-in',
           )}
         >
-          {children}
+          <ArrivalContext value={ARRIVAL[reveal]}>{children}</ArrivalContext>
         </div>
         {reveal !== 'none' && (
           <GateScreen
@@ -223,6 +233,7 @@ export function AgeGate({
             warning={reveal !== 'arriving'}
           >
             <EnvelopeReveal
+              cord={cord}
               page={() => site.current}
               onDone={() => setReveal('arriving')}
             />
@@ -240,7 +251,7 @@ export function AgeGate({
   return (
     <GateScreen labelledBy={titleId} backdrop={backdrop}>
       <div className="relative w-full max-w-[min(566px,calc((100dvh-190px)*0.732))]">
-        <Envelope state="closed">
+        <Envelope state="closed" cord={cord}>
           <div
             data-part="age-question"
             style={{ filter: `url(#${filterId})` }}

@@ -24,7 +24,8 @@ export function Menu({ id, label = 'Menu', children, className }: MenuProps) {
   );
 }
 
-const ROW = 'block px-3 py-1.5 font-mono text-nav uppercase';
+const ROW =
+  'block px-3 py-1.5 font-mono text-nav uppercase xl:px-[1.1875rem] xl:pt-[0.875rem] xl:pb-[0.71875rem] xl:text-title';
 
 export interface MenuItemProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   asChild?: boolean;
@@ -55,7 +56,7 @@ export function MenuItem({
         <Component
           className={cn(
             ROW,
-            'text-ink outline-none hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper aria-[current=page]:underline aria-[current=page]:underline-offset-4',
+            'text-black outline-none hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper aria-[current=page]:underline aria-[current=page]:underline-offset-4',
             className,
           )}
           {...props}

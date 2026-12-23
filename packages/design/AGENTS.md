@@ -46,6 +46,9 @@ Rules for any AI assistant that writes code with the Aphra design kit. The repos
 
 ## Pages
 
+- Words in Clément's handwriting (degrees, 0,75L, marker titles) use `Handwriting`, and the circled contact details `PenCircle`: outlines taken from the site plan, not a font. A new word needs its outline from Clément; never fall back on another script font.
+- Page text sits in a `Typewriter` (`LetterPage` has its own): it is typed when the page comes out of the envelope and plain otherwise. Never type the `HealthWarning`.
+- `AgeGate` takes `cord={false}` for the envelope without its cord; the site uses it.
 - Build pages from `Header` (`title`, `menu`, `home`), `Menu` and `MenuItem`, `LetterPage`, `CircledLink`, `RingedWord`, `MarkerScale`, `Logomark` and `Text` before writing new markup.
 
 ## Language

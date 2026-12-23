@@ -15,7 +15,10 @@ export interface BottleCounterProps {
 }
 
 export function BottleCounter({ value, className }: BottleCounterProps) {
-  const classes = cn('font-mono text-nav tabular-nums text-ink', className);
+  const classes = cn(
+    'font-mono text-nav tabular-nums',
+    className ?? 'text-ink',
+  );
 
   if (!isCount(value)) {
     return (

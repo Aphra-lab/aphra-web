@@ -37,6 +37,9 @@ export function LetterSheet({
       for (const sibling of node.parentElement?.children ?? [])
         if (sibling !== node && sibling instanceof HTMLElement)
           sibling.style.visibility = 'hidden';
+    // The sheet comes out with its heading only: the text is typed on the page.
+    for (const footer of target.querySelectorAll<HTMLElement>('footer'))
+      footer.style.visibility = 'hidden';
     return () => target.replaceChildren();
   }, [page]);
 

@@ -62,3 +62,13 @@ export type { EnvelopeRevealProps } from './components/EnvelopeReveal/EnvelopeRe
 
 export { sounds } from './sound/sounds';
 export type { SoundName } from './sound/sounds';
+
+export { Handwriting, PenCircle } from './components/Handwriting/Handwriting';
+export type {
+  HandwritingProps,
+  HandwrittenWord,
+  PenStroke,
+} from './components/Handwriting/Handwriting';
+
+export { Typewriter } from './components/Typewriter/Typewriter';
+export type { TypewriterProps } from './components/Typewriter/Typewriter';

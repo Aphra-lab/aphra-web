@@ -15,10 +15,10 @@ export interface MarkerScaleProps {
 /** Taste markers of a recipe, each as a row of inked and empty rings. */
 export function MarkerScale({ markers, max = 5, className }: MarkerScaleProps) {
   return (
-    <dl className={cn('space-y-1 font-mono text-caption text-ink', className)}>
+    <dl className={cn('font-mono text-[0.6875rem] text-black', className)}>
       {markers.map((marker) => (
-        <div key={marker.label} className="flex items-center gap-3">
-          <dt className="w-24">{marker.label}</dt>
+        <div key={marker.label} className="flex h-[1.371875rem] items-center">
+          <dt className="w-[5.175rem]">{marker.label}</dt>
           <dd className="flex">
             <span className="sr-only">
               {marker.value} sur {max}
@@ -27,7 +27,7 @@ export function MarkerScale({ markers, max = 5, className }: MarkerScaleProps) {
               <Ring
                 key={i}
                 filled={i < marker.value}
-                className="-ml-px size-3.5 first:ml-0"
+                className="size-[0.87rem]"
               />
             ))}
           </dd>

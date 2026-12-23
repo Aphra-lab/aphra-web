@@ -1,3 +1,4 @@
+@import '@fontsource/dm-mono/300.css';
 @import '@fontsource/dm-mono/400.css';
 @import '@fontsource/dm-mono/400-italic.css';
 @import '@fontsource/dm-mono/500.css';
@@ -21,16 +22,19 @@
     'Magnolia Cora Smooth Script', 'Snell Roundhand', 'Segoe Script', cursive;
 
   --text-body: 1.0625rem;
-  --text-body--line-height: 1.05;
+  --text-body--line-height: 1.1675;
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.1;
   --text-caption--letter-spacing: 0.04em;
   --text-nav: 1rem;
   --text-nav--line-height: 1.2;
+  /* MENU, the counter, page titles and menu rows of the site plan. */
+  --text-title: 1.29375rem;
+  --text-title--line-height: 1;
   --text-legal: 0.75rem;
   --text-legal--line-height: 1.4;
 
-  --container-letter: 46.125rem;
+  --container-letter: 41.8125rem;
   --container-measure: 40ch;
 
   --ease-paper: cubic-bezier(0.65, 0, 0.35, 1);

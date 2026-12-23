@@ -2,7 +2,7 @@
 // Browsers keep audio silent until the visitor clicks or presses a key, so
 // nothing plays before that first gesture.
 
-export type SoundName = 'hover' | 'stamp' | 'refused' | 'string';
+export type SoundName = 'hover' | 'stamp' | 'refused' | 'string' | 'paper';
 
 const MASTER = 0.5;
 
@@ -135,6 +135,17 @@ const VOICES: Record<SoundName, (ctx: AudioContext, at: number) => void> = {
       0.45,
       0.003,
       0.11,
+    );
+  },
+  /** The flap lifted off the paper. */
+  paper(ctx, at) {
+    rustle(
+      ctx,
+      at,
+      { type: 'bandpass', frequency: 1900, q: 0.6 },
+      0.2,
+      0.12,
+      0.34,
     );
   },
   /** The cord rubbing as it is unwound, three turns. */
