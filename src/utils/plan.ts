@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 /** The header takes the first 153 px of every screen of the plan. */
 export const PLAN_TOP = 153;
 
-/** A box of the plan, in its pixels, for `plan-at` (see src/index.css). */
+/** A box of the plan, in its pixels, for `plan-at` (see src/plan.css). */
 export function at(
   x: number,
   y: number,
