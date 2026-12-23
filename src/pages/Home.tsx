@@ -39,7 +39,7 @@ function Photo({
 // The space on each side of the letter. The photos of the plan are placed in
 // it with `--side`, one pixel of that space on a 1920-wide screen.
 const SIDE =
-  'pointer-events-none absolute inset-y-0 hidden w-[calc((100%-var(--container-letter))/2)] [--side:min(1px,calc((100vw-41.8125rem)/1251_+_0.001px))] xl:block';
+  'pointer-events-none absolute inset-y-0 hidden w-[calc((100%-var(--container-letter))/2)] [--side:min(1px,calc((100vw-41.75rem)/1251))] xl:block';
 
 /** The line breaks of the plan's letter; phones wrap on their own. */
 function Break() {
