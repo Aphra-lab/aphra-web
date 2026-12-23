@@ -37,3 +37,80 @@
     url('/fonts/magnolia-cora-smooth-script.woff2') format('woff2');
   font-display: swap;
 }
+
+/*
+ * The site plan, to the pixel. `.plan` is one 1920-wide screen of the plan;
+ * `--u` is the size of one of its pixels. `plan-at` and `plan-text` place and
+ * size an element from xl up, and leave the normal flow alone below. Inside a
+ * `.plan-card` they apply at every width, in proportion to the card.
+ * The values come from src/utils/plan.ts.
+ */
+@property --x {
+  syntax: '*';
+  inherits: false;
+}
+@property --y {
+  syntax: '*';
+  inherits: false;
+}
+@property --w {
+  syntax: '*';
+  inherits: false;
+}
+@property --h {
+  syntax: '*';
+  inherits: false;
+}
+@property --s {
+  syntax: '*';
+  inherits: false;
+}
+@property --l {
+  syntax: '*';
+  inherits: false;
+}
+
+.plan-card {
+  --u: calc(100cqw / var(--card));
+  position: relative;
+  display: block;
+}
+
+.plan-card .plan-at {
+  position: absolute;
+  top: calc(var(--y) * var(--u));
+  left: calc(var(--x) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+
+.plan-card .plan-text {
+  font-size: max(11px, calc(var(--s) * var(--u)));
+  line-height: calc(var(--l) / var(--s));
+  letter-spacing: 0;
+}
+
+@media (width >= 80rem) {
+  .plan {
+    --u: min(1px, calc(100vw / var(--fit, 1920)));
+    position: relative;
+    left: 50%;
+    width: calc(1920 * var(--u));
+    height: calc(var(--h) * var(--u));
+    margin-left: calc(-960 * var(--u));
+  }
+
+  .plan .plan-at {
+    position: absolute;
+    top: calc(var(--y) * var(--u));
+    left: calc(var(--x) * var(--u));
+    width: calc(var(--w) * var(--u));
+    height: calc(var(--h) * var(--u));
+  }
+
+  .plan .plan-text {
+    font-size: max(11px, calc(var(--s) * var(--u)));
+    line-height: calc(var(--l) / var(--s));
+    letter-spacing: 0;
+  }
+}

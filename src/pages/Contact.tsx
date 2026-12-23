@@ -1,56 +1,107 @@
-import { CircledLink, HealthWarning, RingedWord } from '@aphralab/design';
+import type { ReactNode } from 'react';
 
-import { SiteHeader } from '../components/SiteHeader';
+import { PenCircle, RingedWord, type PenStroke } from '@aphralab/design';
+
+import { PageShell } from '../components/PageShell';
+import { PLAN_TOP, at, line } from '../utils/plan';
 
 const PHONE = '06 24 51 14 04';
 const EMAIL = 'contact@aphralab.com';
 
+/** A contact detail circled with a pen, as Clément drew it on the plan. */
+function Circled({
+  href,
+  stroke,
+  className,
+  children,
+}: {
+  href: string;
+  stroke: PenStroke;
+  /** Where the stroke starts, from the first letter. */
+  className: string;
+  children: ReactNode;
+}) {
+  return (
+    <a
+      href={href}
+      className="relative inline-block leading-[0.92] font-medium whitespace-nowrap outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ink"
+    >
+      {children}
+      <PenCircle stroke={stroke} className={`absolute ${className}`} />
+    </a>
+  );
+}
+
+/** The line breaks of the plan; phones wrap on their own. */
+function Break() {
+  return (
+    <>
+      {' '}
+      <br className="hidden xl:inline" />
+    </>
+  );
+}
+
 export default function Contact() {
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-ink">
-      <SiteHeader
-        title="Contact"
-        className="mx-auto w-full max-w-letter px-4 md:px-20"
-      />
-      <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-4 py-10 md:grid-cols-2 md:px-12">
-        <div className="flex flex-col gap-8 font-mono text-body">
-          <RingedWord as="h2">Contact</RingedWord>
-          <p>
-            Si vous voulez en savoir un peu plus ou alors déguster nos
-            créations, vous pouvez contacter Eliott Chirin, fondateur mais avant
-            tout consommateur d’Aphra.
-          </p>
-          <p className="leading-loose">
-            Son numéro de téléphone :{' '}
-            <CircledLink
-              href={`tel:+33${PHONE.replace(/\s/g, '').slice(1)}`}
-              shape={1}
-              className="px-1 font-medium"
-            >
-              {PHONE.replace(/\s/g, '')}
-            </CircledLink>
-            <br />
-            Son mail est :{' '}
-            <CircledLink
-              href={`mailto:${EMAIL}`}
-              shape={2}
-              className="px-1 font-medium"
-            >
-              {EMAIL}
-            </CircledLink>
-          </p>
+    <PageShell
+      title="Contact"
+      height={850}
+      fit={1480}
+      className="mx-auto grid max-w-6xl items-center gap-12 [--u:0.7px] md:grid-cols-2 xl:block xl:max-w-none xl:[--u:min(1px,calc(100vw/1480))]"
+    >
+      <div className="flex flex-col gap-8 font-mono text-body font-light xl:contents">
+        <div className="plan-at" style={at(268.4, 382 - PLAN_TOP)}>
+          <RingedWord
+            as="h2"
+            className="gap-[calc(1.4*var(--u))] md:text-[calc(32.6*var(--u))]"
+          >
+            Contact
+          </RingedWord>
         </div>
-        <img
-          src="/images/contact-citron.webp"
-          width={669}
-          height={977}
-          alt="Un homme en costume beige, la tête cachée par un citron à lunettes de soleil, lit le journal dans un parc."
-          className="mx-auto h-auto max-h-[75vh] w-auto max-w-full"
-        />
-      </main>
-      <footer className="px-4 pb-6 md:px-12">
-        <HealthWarning />
-      </footer>
-    </div>
+        <p
+          className="plan-at plan-text xl:whitespace-nowrap"
+          style={line(267.8, 501 - PLAN_TOP, 22, 20.25)}
+        >
+          Si vous voulez en savoir un peu plus ou alors
+          <Break />
+          déguster nos créations, vous pouvez contacter
+          <Break />
+          Eliott Chirin, fondateur mais avant tout
+          <Break />
+          consommateur d’Aphra.
+        </p>
+        <p
+          className="plan-at plan-text leading-loose xl:whitespace-nowrap"
+          style={line(267.8, 611.8 - PLAN_TOP, 22, 20.25)}
+        >
+          Son numéro de téléphone :{' '}
+          <Circled
+            href={`tel:+33${PHONE.replace(/\s/g, '').slice(1)}`}
+            stroke="short"
+            className="top-[calc(-7.2*var(--u))] left-[calc(-12.1*var(--u))]"
+          >
+            <span className="[word-spacing:-0.47em]">{PHONE}</span>
+          </Circled>
+          <br />
+          Son mail est :{' '}
+          <Circled
+            href={`mailto:${EMAIL}`}
+            stroke="long"
+            className="top-[calc(-2.7*var(--u))] left-[calc(-10.1*var(--u))]"
+          >
+            {EMAIL}
+          </Circled>
+        </p>
+      </div>
+      <img
+        src="/images/contact-citron.webp"
+        width={669}
+        height={977}
+        alt="Un homme en costume beige, la tête cachée par un citron à lunettes de soleil, lit le journal dans un parc."
+        style={at(1061.2, 206.4 - PLAN_TOP, 539.2, 787.5)}
+        className="plan-at mx-auto h-auto max-h-[75vh] w-auto max-w-full xl:max-h-none xl:max-w-none"
+      />
+    </PageShell>
   );
 }

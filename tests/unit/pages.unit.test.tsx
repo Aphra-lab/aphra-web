@@ -73,14 +73,38 @@ describe('SiteHeader', () => {
 });
 
 describe('Face', () => {
-  it('draws a kit moon face on a paper disc, hidden from readers', () => {
-    const { container } = render(<Face face={3} className="size-14" />);
+  it('shows a moon face of the plan, silent for screen readers', () => {
+    const { container } = render(<Face face="langue" className="w-14" />);
 
-    const face = container.firstElementChild;
-    expect(face).toHaveAttribute('aria-hidden', 'true');
-    expect(face).toHaveClass('size-14');
-    expect(face?.querySelector('circle')).toHaveClass('fill-paper');
-    expect(face?.querySelector('[style*="--mask-src"]')).not.toBeNull();
+    const face = container.querySelector('img');
+    expect(face).toHaveAttribute('src', '/images/visage-langue.webp');
+    expect(face).toHaveAttribute('alt', '');
+    expect(face).toHaveClass('w-14');
+  });
+
+  it('gives each recipe the face it has on the plan, in list and notebook', () => {
+    const plan = {
+      'gin-concombre': 'sourire',
+      'rhum-ananas': 'clin-d-oeil',
+      'calva-cafe': 'surprise',
+      'vodka-tomate': 'langue',
+    };
+    const { container, unmount } = at('/recettes', <Recipes />);
+    for (const [slug, face] of Object.entries(plan))
+      expect(
+        container.querySelector(
+          `a[href="/recettes/${slug}"] img[src="/images/visage-${face}.webp"]`,
+        ),
+      ).not.toBeNull();
+    unmount();
+
+    for (const [slug, face] of Object.entries(plan)) {
+      const page = at(`/recettes/${slug}`, <Recipe />, '/recettes/:slug');
+      expect(
+        page.container.querySelector(`img[src="/images/visage-${face}.webp"]`),
+      ).not.toBeNull();
+      page.unmount();
+    }
   });
 });
 
@@ -164,10 +188,9 @@ describe('Contact', () => {
   it('links the phone number and the mail address', () => {
     at('/contact', <Contact />);
 
-    expect(screen.getByRole('link', { name: '0624511404' })).toHaveAttribute(
-      'href',
-      'tel:+33624511404',
-    );
+    expect(
+      screen.getByRole('link', { name: '06 24 51 14 04' }),
+    ).toHaveAttribute('href', 'tel:+33624511404');
     expect(
       screen.getByRole('link', { name: 'contact@aphralab.com' }),
     ).toHaveAttribute('href', 'mailto:contact@aphralab.com');

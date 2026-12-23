@@ -57,6 +57,55 @@ test.describe('Site', () => {
     await expect(page.getByText(/Bienvenue/)).toBeVisible();
   });
 
+  test('shows an empty letter under its heading, then types it', async ({
+    page,
+  }) => {
+    await page.goto('/');
+    await expect(page.locator('[data-cord]')).toHaveCount(0);
+    await page.getByRole('button', { name: 'OUI' }).click();
+
+    const sheet = page.locator('[data-part="card"] [data-part="letter"]');
+    await expect(sheet.locator('header [role="img"]')).toBeVisible();
+    await expect(sheet.locator('main p').first()).toBeHidden();
+
+    // The first line can be read while the last one is still hidden.
+    const typed = page.locator('[data-part="site"] main p').first();
+    await expect(typed.locator('span span').first()).toBeVisible({
+      timeout: 10000,
+    });
+    await expect(page.locator('address span span').last()).toBeHidden();
+
+    await page.keyboard.press('Escape');
+    await expect(page.getByText(/94200 Ivry sur Seine/)).toBeVisible();
+    await expect(typed.locator('span span')).toHaveCount(0);
+  });
+
+  test('matches the site plan on a 1920 x 1080 screen', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    // x, y, width and height on Clément's plan, in its own pixels.
+    const plan: [string, string, number[]][] = [
+      ['/recettes', 'a[href$="gin-concombre"]', [105.7, 208.9, 408.4, 755.6]],
+      ['/recettes', 'a[href$="vodka-tomate"]', [1405.7, 208.9, 408.4, 755.6]],
+      ['/recettes/gin-concombre', 'article', [429, 218.9, 1067.6, 770.5]],
+      ['/recettes/gin-concombre', 'dl >> nth=0', [1066, 396.5, 290.7, 313.2]],
+      ['/recettes/calva-cafe', 'h2', [1078.5, 341.1, 290.4, 42.4]],
+      ['/contact', 'main img', [1061.2, 206.4, 539.2, 787.5]],
+    ];
+    for (const [path, selector, box] of plan) {
+      await enter(page, path);
+      const real = await page
+        .locator(`[data-part="site"] ${selector}`)
+        .boundingBox();
+      const found = [real?.x, real?.y, real?.width, real?.height];
+      box.forEach((value, i) => {
+        expect(
+          Math.abs((found[i] ?? 0) - value),
+          `${path} ${selector}`,
+        ).toBeLessThan(1.5);
+      });
+    }
+  });
+
   test('shows the envelope again on every arrival', async ({ page }) => {
     await enter(page);
 

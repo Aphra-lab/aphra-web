@@ -1,34 +1,23 @@
-import { Logomark, type LogomarkFace } from '@aphralab/design';
+import type { CSSProperties } from 'react';
 
+import { FACES, type FaceName } from '../content/faces';
 import { cn } from '../utils/cn';
 
 export interface FaceProps {
-  face: LogomarkFace;
-  /** Sets the diameter of the moon, for example `size-14`. */
+  face: FaceName;
+  /** Sets the diameter of the moon, for example `w-14`. */
   className?: string;
+  style?: CSSProperties;
 }
 
-/**
- * A moon face of the kit, cropped to the moon itself and laid on a paper
- * disc so it can sit across a border, as on the site plan.
- */
-export function Face({ face, className }: FaceProps) {
+/** A moon face of the site plan. It leans and lets lines show through, as there. */
+export function Face({ face, className, style }: FaceProps) {
   return (
-    <span
-      aria-hidden="true"
-      className={cn('pointer-events-none inline-block', className)}
-    >
-      <span className="relative block size-full overflow-hidden">
-        <svg viewBox="0 0 20 20" className="absolute inset-0 size-full">
-          <circle cx={10} cy={10} r={10} className="fill-paper" />
-        </svg>
-        {/* The moon is about half the mark's height, centred in it. */}
-        <Logomark
-          face={face}
-          decorative
-          className="absolute top-1/2 left-1/2 h-[200%] -translate-1/2 text-ink"
-        />
-      </span>
-    </span>
+    <img
+      {...FACES[face]}
+      alt=""
+      style={style}
+      className={cn('pointer-events-none -rotate-9', className)}
+    />
   );
 }

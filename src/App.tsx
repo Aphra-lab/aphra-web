@@ -47,7 +47,7 @@ function App() {
   return (
     <BrowserRouter>
       {/* The envelope opens on every arrival: OUI is not kept. */}
-      <AgeGate remember={false} backdrop="ink">
+      <AgeGate remember={false} backdrop="ink" cord={false}>
         <SiteRoutes />
       </AgeGate>
     </BrowserRouter>

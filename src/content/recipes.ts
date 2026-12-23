@@ -1,20 +1,25 @@
-import type { LogomarkFace, Marker } from '@aphralab/design';
+import type { HandwrittenWord, Marker } from '@aphralab/design';
+
+import type { FaceName } from './faces';
 
 // Recipe copy as written in Clément's site plan (PLAN_SITE.pdf, 4 December
 // 2026). Draft content: the final texts will replace it.
 
+export type RecipeSlug =
+  'gin-concombre' | 'rhum-ananas' | 'calva-cafe' | 'vodka-tomate';
+
 export interface SiteRecipe {
-  slug: string;
+  slug: RecipeSlug;
   name: string;
   tagline: string;
-  volume: string;
-  degree: string;
+  volume: '0,75L';
+  degree: HandwrittenWord;
   ingredients: readonly string[];
   clarification: string;
-  markersTitle: string;
+  markersTitle: HandwrittenWord;
   markers: readonly Marker[];
   bottle: string;
-  face: LogomarkFace;
+  face: FaceName;
 }
 
 const markers = (values: readonly number[]): Marker[] =>
@@ -40,7 +45,7 @@ export const SITE_RECIPES: readonly SiteRecipe[] = [
     markersTitle: 'végétal, herbacé',
     markers: markers([4, 2, 2, 3, 5]),
     bottle: '/images/bouteille-gin-concombre.webp',
-    face: 2,
+    face: 'sourire',
   },
   {
     slug: 'rhum-ananas',
@@ -53,7 +58,7 @@ export const SITE_RECIPES: readonly SiteRecipe[] = [
     markersTitle: 'végétal, herbacé',
     markers: markers([4, 2, 2, 3, 5]),
     bottle: '/images/bouteille-rhum-ananas.webp',
-    face: 3,
+    face: 'clin-d-oeil',
   },
   {
     slug: 'calva-cafe',
@@ -73,7 +78,7 @@ export const SITE_RECIPES: readonly SiteRecipe[] = [
     markersTitle: 'végétal, herbacé',
     markers: markers([4, 2, 2, 3, 5]),
     bottle: '/images/bouteille-calva-cafe.webp',
-    face: 4,
+    face: 'surprise',
   },
   {
     slug: 'vodka-tomate',
@@ -93,7 +98,7 @@ export const SITE_RECIPES: readonly SiteRecipe[] = [
     markersTitle: 'sapide, piquant',
     markers: markers([3, 1, 1, 3, 3]),
     bottle: '/images/bouteille-vodka-tomate.webp',
-    face: 5,
+    face: 'langue',
   },
 ];
 
