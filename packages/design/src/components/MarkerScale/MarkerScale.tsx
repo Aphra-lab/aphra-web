@@ -27,7 +27,7 @@ export function MarkerScale({ markers, max = 5, className }: MarkerScaleProps) {
               <Ring
                 key={i}
                 filled={i < marker.value}
-                className="size-[0.87rem]"
+                className="size-[0.87rem] overflow-visible"
               />
             ))}
           </dd>
