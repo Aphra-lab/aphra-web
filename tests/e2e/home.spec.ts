@@ -453,3 +453,58 @@ test.describe('Site', () => {
     ).toBe(true);
   });
 });
+
+test.describe('The Brand', () => {
+  const progress = (page: Page, index: number) =>
+    page
+      .locator('[data-part="scene"]')
+      .nth(index)
+      .evaluate((node) => Number(node.style.getPropertyValue('--p')));
+
+  test('opens from the menu and unrolls as the page is scrolled', async ({
+    page,
+  }) => {
+    await enter(page);
+    await page.getByRole('button', { name: 'MENU' }).click();
+    await page.getByRole('link', { name: 'The Brand' }).click();
+    await expect(page).toHaveURL(/the-brand$/);
+    await expect(page.getByText(WARNING).first()).toBeVisible();
+
+    expect(await progress(page, 0)).toBe(0);
+    await page.evaluate(() => {
+      window.scrollTo(0, window.innerHeight);
+    });
+    await expect.poll(() => progress(page, 0)).toBeGreaterThan(0.2);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      ),
+    ).toBeLessThanOrEqual(0);
+  });
+
+  test('starts again from the top once the end is reached', async ({
+    page,
+  }) => {
+    await enter(page, '/the-brand');
+    await expect(page.locator('[data-part="scene"]').first()).toBeVisible();
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+  });
+
+  test('stays at its end for visitors who ask for less movement', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/the-brand');
+    await page.getByRole('button', { name: 'OUI' }).click();
+    await expect(page.locator('[data-part="gate"]')).toHaveCount(0);
+    await expect(page.locator('[data-part="scene"]').first()).toBeVisible();
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await page.waitForTimeout(600);
+    expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+  });
+});

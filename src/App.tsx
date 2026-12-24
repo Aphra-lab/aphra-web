@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -16,6 +16,9 @@ import Recipe from './pages/Recipe';
 import Recipes from './pages/Recipes';
 import Technique from './pages/Technique';
 import TechniqueTopic from './pages/TechniqueTopic';
+
+// Long and heavy: loaded only by the visitors who open it.
+const TheBrand = lazy(() => import('./pages/TheBrand'));
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -35,6 +38,14 @@ export function SiteRoutes() {
         <Route path="/technique/:slug" element={<TechniqueTopic />} />
         <Route path="/recettes" element={<Recipes />} />
         <Route path="/recettes/:slug" element={<Recipe />} />
+        <Route
+          path="/the-brand"
+          element={
+            <Suspense fallback={<div className="min-h-dvh bg-paper" />}>
+              <TheBrand />
+            </Suspense>
+          }
+        />
         <Route path="/articles" element={<Articles />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="*" element={<Navigate to="/" replace />} />

@@ -6,6 +6,7 @@ export type { TextProps, TextVariant } from './components/Text/Text';
 
 export { Logo } from './components/Logo/Logo';
 export type { LogoProps, LogoVariant } from './components/Logo/Logo';
+export { WORDMARK } from './components/Logo/wordmark';
 export { Logomark } from './components/Logomark/Logomark';
 export type {
   LogomarkFace,
