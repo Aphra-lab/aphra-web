@@ -53,7 +53,11 @@ describe('LetterPage', () => {
 
     expect(container.firstChild).toHaveClass('h-dvh');
     expect(container.firstChild).not.toHaveClass('min-h-screen');
-    expect(screen.getByAltText('Livre')).toBeInTheDocument();
+    // Tablets only: phones have the letter alone.
+    expect(screen.getByAltText('Livre').parentElement).toHaveClass(
+      'hidden',
+      'md:block',
+    );
   });
 
   it('draws the ruled column on paper', () => {
@@ -65,7 +69,7 @@ describe('LetterPage', () => {
 
     expect(container.firstChild).toHaveClass('bg-paper', 'text-ink');
     expect(container.firstChild?.firstChild).toHaveClass(
-      'border-x',
+      'md:border-x',
       'border-ink',
       'md:max-w-letter',
     );

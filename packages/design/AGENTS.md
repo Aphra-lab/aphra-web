@@ -48,6 +48,7 @@ Rules for any AI assistant that writes code with the Aphra design kit. The repos
 ## Pages
 
 - Words in Clément's handwriting (degrees, 0,75L, marker titles) use `Handwriting`, and the circled contact details `PenCircle`: outlines taken from the site plan, not a font. A new word needs its outline from Clément; never fall back on another script font.
+- On phones the letter stands alone: no rules, no pictures, smaller text on the lines of the plan (Jérôme, 24 December 2026).
 - `LetterPage oneScreen` never scrolls: the page sets `--letter-size` and `--letter-gap` from the window's height, so the gaps close before the text shrinks. Text added to the letter means new values; check them with the window sizes in `tests/e2e/home.spec.ts`.
 - Page text sits in a `Typewriter` (`LetterPage` has its own): it is typed when the page comes out of the envelope and plain otherwise. Never type the `HealthWarning`.
 - `AgeGate` takes `cord={false}` for the envelope without its cord; the site uses it.

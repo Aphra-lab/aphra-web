@@ -9,7 +9,10 @@ export interface LetterPageProps {
   children: ReactNode;
   signOff?: ReactNode;
   address?: ReactNode;
-  /** Fills the height left under the address. Its content must adapt to it. */
+  /**
+   * Fills the height left under the address on tablets; phones leave it out.
+   * Its content must adapt to it.
+   */
   pictures?: ReactNode;
   /**
    * The letter never scrolls: it takes the height of the window. The page then
@@ -44,7 +47,8 @@ export function LetterPage({
       <div
         data-part="letter-sheet"
         className={cn(
-          'mx-4 flex flex-col border-x border-ink px-4 md:mx-auto md:max-w-letter md:px-[4.6875rem]',
+          // Phones have neither the two rules nor the pictures: only the letter.
+          'flex flex-col border-ink px-6 md:mx-auto md:border-x md:max-w-letter md:px-[4.6875rem]',
           oneScreen ? 'h-full min-h-fit' : 'min-h-screen',
         )}
       >
@@ -75,7 +79,7 @@ export function LetterPage({
             </address>
           )}
           {pictures && (
-            <div className="relative mt-4 min-h-10 flex-1 xl:hidden">
+            <div className="relative mt-4 hidden min-h-10 flex-1 md:block xl:hidden">
               {pictures}
             </div>
           )}

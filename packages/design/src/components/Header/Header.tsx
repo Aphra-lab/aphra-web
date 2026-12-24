@@ -55,7 +55,7 @@ export function Header({
             sounds.play('paper');
             onMenuToggle();
           }}
-          className="block font-mono text-nav text-black md:text-title outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ink"
+          className="block font-mono text-sm text-black md:text-title outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           MENU
         </button>
@@ -74,7 +74,7 @@ export function Header({
         ) : (
           <Text
             variant="caption"
-            className="text-center md:absolute md:top-[7.25rem] md:whitespace-nowrap"
+            className="text-center whitespace-nowrap md:absolute md:top-[7.25rem]"
           >
             {TAGLINE[0]}
             <br />
@@ -84,7 +84,7 @@ export function Header({
       </div>
       <BottleCounter
         value={bottlesSold}
-        className="justify-self-end pt-4 text-black md:pt-[3.375rem] md:text-title"
+        className="justify-self-end pt-4 text-sm text-black md:pt-[3.375rem] md:text-title"
       />
     </header>
   );
