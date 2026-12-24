@@ -53,6 +53,38 @@
   --animate-stamp-strike: stamp-strike 320ms cubic-bezier(0.6, 0, 0.9, 0.5)
     400ms both;
 
+  /* A word of the letter gives a small jump now and then: it can be clicked. */
+  --animate-nudge: nudge 6s ease-in-out infinite;
+  /* A picture drifts by --float-x and --float-y, and back. */
+  --animate-float: float 7s ease-in-out infinite alternate;
+  --animate-digit-in: digit-in 450ms var(--ease-paper) both;
+
+  @keyframes nudge {
+    0%,
+    88%,
+    100% {
+      transform: none;
+    }
+    91% {
+      transform: translateY(-4px) rotate(-3deg);
+    }
+    94% {
+      transform: translateY(1px) rotate(2deg);
+    }
+    97% {
+      transform: translateY(-1px) rotate(-1deg);
+    }
+  }
+  @keyframes float {
+    to {
+      transform: translate(var(--float-x, 0), var(--float-y, -8px));
+    }
+  }
+  @keyframes digit-in {
+    from {
+      transform: translateY(110%);
+    }
+  }
   @keyframes cord-clock {
     from {
       --cord-clock: 0;
@@ -110,4 +142,11 @@
   :root {
     --text-body: 0.9375rem;
   }
+}
+
+/* How much of the ellipse of a CircledLink is drawn. */
+@property --drawn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
 }

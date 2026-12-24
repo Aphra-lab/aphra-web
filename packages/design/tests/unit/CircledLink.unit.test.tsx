@@ -15,7 +15,10 @@ describe('CircledLink', () => {
 
     const link = screen.getByRole('link', { name: 'recettes' });
     expect(link).toHaveAttribute('href', '/recettes');
-    expect(link.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
+    expect(link.querySelector('svg')?.parentElement).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
   });
 
   it('merges into the child element with asChild', () => {
@@ -72,11 +75,27 @@ describe('CircledLink', () => {
 
     const always = screen.getByRole('link', { name: 'toujours' });
     const onHover = screen.getByRole('link', { name: 'au survol' });
-    expect(always.querySelector('svg')).not.toHaveClass('opacity-0');
-    expect(onHover.querySelector('svg')).toHaveClass(
-      'opacity-0',
-      'group-hover:opacity-100',
-      'group-focus-visible:opacity-100',
+    const ellipse = (link: HTMLElement) =>
+      link.querySelector('[data-part="ellipse"]');
+    expect(ellipse(always)?.className).not.toContain('mask-image');
+    expect(ellipse(onHover)?.className).toContain('mask-image');
+    expect(ellipse(onHover)).toHaveClass(
+      'group-hover:[--drawn:360deg]',
+      'group-focus-visible:[--drawn:360deg]',
+    );
+  });
+
+  it('nudges the word, and circles it instead under reduced motion', () => {
+    render(
+      <CircledLink href="#a" reveal="hover" nudge>
+        technique
+      </CircledLink>,
+    );
+
+    const link = screen.getByRole('link', { name: 'technique' });
+    expect(link).toHaveClass('motion-safe:animate-nudge');
+    expect(link.querySelector('[data-part="ellipse"]')).toHaveClass(
+      'motion-reduce:[--drawn:360deg]',
     );
   });
 });

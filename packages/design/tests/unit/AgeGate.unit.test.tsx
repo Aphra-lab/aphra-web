@@ -109,8 +109,10 @@ describe('AgeGate', () => {
     renderGate();
 
     for (const name of ['OUI', 'NON']) {
-      const ellipse = screen.getByRole('button', { name }).querySelector('svg');
-      expect(ellipse).toHaveClass('opacity-0', 'group-hover:opacity-100');
+      const ellipse = screen
+        .getByRole('button', { name })
+        .querySelector('[data-part="ellipse"]');
+      expect(ellipse).toHaveClass('group-hover:[--drawn:360deg]');
     }
   });
 
