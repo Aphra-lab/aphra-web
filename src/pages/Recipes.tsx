@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { CircledLink, Handwriting } from '@aphralab/design';
+import { CircledLink, Handwriting, onPointerReach } from '@aphralab/design';
 
 import { Face } from '../components/Face';
 import { PageShell } from '../components/PageShell';
@@ -11,10 +11,11 @@ const CARD = { width: 408.4, height: 755.6, top: 208.9 };
 
 /**
  * Where each card stands on the plan (page 8), and the box of its bottle, its
- * face, its volume and its degree. Clément did not lay the four out alike.
+ * face, its volume and its degree. `pitch` is the note of its glass. Clément did not lay the four out alike.
  */
 const LAYOUT = {
   'gin-concombre': {
+    pitch: 1.26,
     x: 105.7,
     volume: 141.1,
     degree: 396.6,
@@ -24,6 +25,7 @@ const LAYOUT = {
     face: [427.5, 333.4, 93.75, 95.9],
   },
   'rhum-ananas': {
+    pitch: 1,
     x: 539.2,
     volume: 569.4,
     degree: 825.9,
@@ -33,6 +35,7 @@ const LAYOUT = {
     face: [863.25, 333.75, 93, 95.25],
   },
   'calva-cafe': {
+    pitch: 0.84,
     x: 972.2,
     volume: 999.6,
     degree: 1266,
@@ -42,6 +45,7 @@ const LAYOUT = {
     face: [1293.6, 337.2, 95.5, 97.4],
   },
   'vodka-tomate': {
+    pitch: 1.12,
     x: 1405.7,
     volume: 1429.5,
     degree: 1708.2,
@@ -101,6 +105,7 @@ export default function Recipes() {
             >
               <Link
                 to={`/recettes/${recipe.slug}`}
+                onPointerEnter={onPointerReach('glass', undefined, spot.pitch)}
                 className="group plan-card aspect-[4084/7556] font-mono text-black outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ink"
                 style={vars({ '--card': CARD.width })}
               >
@@ -139,6 +144,7 @@ export default function Recipes() {
                 </span>
                 <Face
                   face={recipe.face}
+                  alive="hover"
                   className="plan-at max-w-none"
                   style={box(spot.face)}
                 />

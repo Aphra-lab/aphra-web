@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { CircledLink, LetterPage } from '@aphralab/design';
+import { CircledLink, LetterPage, onPointerReach } from '@aphralab/design';
 
 import { Face } from '../components/Face';
 import { SiteHeader } from '../components/SiteHeader';
@@ -32,9 +32,9 @@ const PHOTOS = {
 const FLOAT = {
   garden:
     'motion-safe:animate-float [--float-x:2px] [--float-y:-4px] xl:[--float-x:5px] xl:[--float-y:-14px]',
-  book: 'motion-safe:animate-float [animation-duration:5.5s] [--float-x:-2px] [--float-y:4px] xl:[--float-x:-4px] xl:[--float-y:12px]',
+  book: 'motion-safe:animate-float [--float-for:5.5s] [--float-x:-2px] [--float-y:4px] xl:[--float-x:-4px] xl:[--float-y:12px]',
   plants:
-    'motion-safe:animate-float [animation-duration:8s] [--float-x:-2px] [--float-y:-4px] xl:[--float-x:-10px] xl:[--float-y:-10px]',
+    'motion-safe:animate-float [--float-for:8.5s] [--float-x:-2px] [--float-y:-4px] xl:[--float-x:-10px] xl:[--float-y:-10px]',
 };
 
 function Photo({
@@ -44,7 +44,13 @@ function Photo({
   name: keyof typeof PHOTOS;
   className?: string;
 }) {
-  return <img {...PHOTOS[name]} className={cn(FLOAT[name], className)} />;
+  return (
+    <img
+      {...PHOTOS[name]}
+      onPointerEnter={onPointerReach(name === 'book' ? 'paper' : 'leaves')}
+      className={cn('pointer-events-auto', FLOAT[name], className)}
+    />
+  );
 }
 
 // The space on each side of the letter. The photos of the plan are placed in

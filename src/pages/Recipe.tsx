@@ -266,6 +266,7 @@ export default function Recipe() {
             />
             <Face
               face={recipe.face}
+              alive="sometimes"
               className="plan-at h-auto w-20 max-w-none"
               style={at(px(spot.moon[0]), py(spot.moon[1]), spot.moon[2])}
             />

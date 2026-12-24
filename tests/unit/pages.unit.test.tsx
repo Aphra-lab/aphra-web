@@ -82,6 +82,15 @@ describe('Face', () => {
     expect(face).toHaveClass('w-14');
   });
 
+  it('comes alive with the frames of its own face', () => {
+    const { container } = render(<Face face="langue" alive="hover" />);
+
+    expect(
+      container.querySelector<HTMLElement>('[data-part="alive"]')?.style
+        .backgroundImage,
+    ).toContain('/images/visage-langue-anime.webp');
+  });
+
   it('gives each recipe the face it has on the plan, in list and notebook', () => {
     const plan = {
       'gin-concombre': 'sourire',

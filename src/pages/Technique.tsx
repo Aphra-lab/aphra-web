@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 
-import { RingedWord } from '@aphralab/design';
+import { RingedWord, onPointerReach } from '@aphralab/design';
 
 import { Face } from '../components/Face';
 import { PageShell } from '../components/PageShell';
@@ -47,6 +47,7 @@ export default function Technique() {
             >
               <Link
                 to={`/technique/${topic.slug}`}
+                onPointerEnter={onPointerReach('hover')}
                 className="group plan-card aspect-[5101/7610] text-black outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ink"
                 style={vars({ '--card': CARD.width })}
               >

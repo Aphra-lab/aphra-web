@@ -82,6 +82,36 @@
 }
 
 /*
+ * The 16 frames of a living face stand side by side: they are stepped through,
+ * then the face rests on the last one, which is the drawing itself.
+ */
+@theme {
+  --animate-face: face 2.4s infinite;
+  --animate-face-sometimes: face-sometimes 7s 1.5s infinite;
+
+  @keyframes face {
+    0% {
+      background-position: 0 0;
+      animation-timing-function: steps(15, end);
+    }
+    62%,
+    100% {
+      background-position: 100% 0;
+    }
+  }
+  @keyframes face-sometimes {
+    0% {
+      background-position: 0 0;
+      animation-timing-function: steps(15, end);
+    }
+    21%,
+    100% {
+      background-position: 100% 0;
+    }
+  }
+}
+
+/*
  * The pointer is the paper dot of the site plan (Clément, 4 December 2026):
  * 29.5 px, ink line. Over a link or a button it is empty, so that the word
  * under it can still be read.

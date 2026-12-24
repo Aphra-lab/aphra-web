@@ -40,6 +40,18 @@ describe('Home', () => {
     expect(screen.queryByRole('link', { name: 'partenaires' })).toBeNull();
   });
 
+  it('lets the three words take turns', () => {
+    renderHome();
+
+    const turns = ['technique', 'recettes', 'contacter'].map(
+      (name) =>
+        /\[--turn:(\d+)s\]/.exec(
+          screen.getByRole('link', { name }).className,
+        )?.[1],
+    );
+    expect(turns).toEqual(['2', '6', '10']);
+  });
+
   it('uses the kit header, with its tagline', () => {
     renderHome();
 

@@ -6,6 +6,8 @@ import { Header, Menu, MenuItem } from '@aphralab/design';
 import { MENU_ITEMS } from '../content/site';
 import { useBottlesSold } from '../hooks/useBottlesSold';
 
+const SHAPES = [1, 2, 3] as const;
+
 export interface SiteHeaderProps {
   /** The page title under the logo. The home page shows the tagline. */
   title?: string;
@@ -49,9 +51,13 @@ export function SiteHeader({ title, className }: SiteHeaderProps) {
         home={<Link to="/" aria-label="Aphra, accueil" />}
         menu={
           <Menu id={menuId}>
-            {MENU_ITEMS.map((item) =>
+            {MENU_ITEMS.map((item, i) =>
               item.to ? (
-                <MenuItem key={item.label} asChild>
+                <MenuItem
+                  key={item.label}
+                  asChild
+                  shape={SHAPES[i % SHAPES.length]}
+                >
                   <NavLink to={item.to} end={item.to === '/'}>
                     {item.label}
                   </NavLink>

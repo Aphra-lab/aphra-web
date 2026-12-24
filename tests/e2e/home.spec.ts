@@ -157,7 +157,7 @@ test.describe('Site', () => {
     await enter(page);
 
     const link = page.getByRole('link', { name: 'recettes', exact: true });
-    expect(await ellipse(link)).toBe(0);
+    expect(await ellipse(link)).toBeLessThan(360);
     await link.hover();
     await expect.poll(() => ellipse(link)).toBe(360);
     await link.click();
@@ -217,6 +217,60 @@ test.describe('Site', () => {
     await bottle.hover();
 
     await expect(bottle).toHaveCSS('filter', 'grayscale(0)');
+  });
+
+  test('lets the words of the letter circle themselves in turn', async ({
+    page,
+  }) => {
+    await enter(page);
+    await page.mouse.move(0, 0);
+
+    const starts = await page
+      .locator('[data-part="site"] main [data-part="ellipse"]')
+      .evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const style = getComputedStyle(node);
+          return `${style.animationName} ${style.animationDelay}`;
+        }),
+      );
+
+    expect(starts).toEqual([
+      'circle-itself 2s',
+      'circle-itself 6s',
+      'circle-itself 10s',
+    ]);
+  });
+
+  test('circles the pages of the menu under the pointer', async ({ page }) => {
+    await enter(page);
+    await page.getByRole('button', { name: 'MENU' }).click();
+    const item = page
+      .getByRole('navigation', { name: 'Menu' })
+      .getByRole('link', { name: 'Recettes' });
+    expect(await ellipse(item)).toBe(0);
+
+    // Anywhere on the row, not only on the word.
+    const row = await item.locator('..').boundingBox();
+    await page.mouse.move(
+      (row?.x ?? 0) + (row?.width ?? 0) - 6,
+      (row?.y ?? 0) + (row?.height ?? 0) / 2,
+    );
+    await expect.poll(() => ellipse(item)).toBe(360);
+  });
+
+  test('brings the face of a recipe to life with its bottle', async ({
+    page,
+  }) => {
+    await enter(page, '/recettes');
+    const card = page.locator('a[href$="vodka-tomate"]');
+    const face = card.locator('[data-part="alive"]');
+    await page.mouse.move(0, 0);
+    await expect(face).toHaveCSS('opacity', '0');
+
+    await card.hover();
+
+    await expect(face).toHaveCSS('opacity', '1');
+    await expect(face).toHaveCSS('animation-name', 'face');
   });
 
   test('sends unknown paths to the home page', async ({ page }) => {
