@@ -24,7 +24,7 @@ function Circled({
   return (
     <a
       href={href}
-      className="relative inline-block [--u:0.62px] xl:[--u:calc(1em/22)] leading-[0.92] font-medium whitespace-nowrap outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ink"
+      className="relative inline-block [--u:calc(0.62*1em/15)] xl:[--u:calc(1em/22)] leading-[0.92] font-medium whitespace-nowrap outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-4 focus-visible:outline-ink"
     >
       {children}
       <PenCircle stroke={stroke} className={`absolute ${className}`} />
@@ -49,9 +49,9 @@ export default function Contact() {
       height={845}
       fit={1480}
       oneScreen
-      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-4 py-2 md:grid md:grid-cols-2 md:items-center md:gap-12 xl:flex-none [--u:0.7px] md:grid-cols-2 xl:block xl:max-w-none [--min:13px] xl:[--u:min(1px,calc(100.1vw/1480),calc((100dvh-13rem)/845))]"
+      className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-[clamp(0.5rem,calc((100dvh-500px)/9),1rem)] py-2 md:grid md:grid-cols-2 md:items-center md:gap-12 xl:flex-none [--u:0.7px] xl:block xl:max-w-none [--min:13px] xl:[--u:min(1px,calc(100.1vw/1480),calc((100dvh-13rem)/845))]"
     >
-      <div className="flex flex-col gap-4 font-mono md:gap-8 text-body font-light xl:contents">
+      <div className="flex flex-col gap-[clamp(0.5rem,calc((100dvh-500px)/9),1rem)] font-mono text-[clamp(0.75rem,calc((100dvh-97px)/38),0.9375rem)]/[1.1675] font-light md:gap-8 md:text-body xl:contents">
         <div className="plan-at" style={at(268.4, 382 - PLAN_TOP)}>
           <RingedWord
             as="h2"
@@ -97,7 +97,7 @@ export default function Contact() {
       </div>
       {/* The picture takes the height the text leaves, whatever the screen. */}
       <div
-        className="plan-at relative min-h-36 flex-1 md:h-full"
+        className="plan-at relative min-h-28 flex-1 md:h-full"
         style={at(1061.2, 206.4 - PLAN_TOP, 539.2, 787.5)}
       >
         <img

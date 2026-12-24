@@ -37,9 +37,21 @@ function Photo({
 }
 
 // The space on each side of the letter. The photos of the plan are placed in
-// it with `--side`, one pixel of that space on a 1920-wide screen.
+// it with `--side`, one pixel of that space on a 1920-wide screen, and `--down`,
+// one pixel of the height of a 1080-high one.
 const SIDE =
-  'pointer-events-none absolute inset-y-0 hidden w-[calc((100%-var(--container-letter))/2)] [--side:min(1px,calc((100.1vw-41.8125rem)/1251))] xl:block';
+  'pointer-events-none absolute inset-y-0 hidden w-[calc((100%-var(--container-letter))/2)] [--down:min(1px,calc(100dvh/1080))] [--side:min(var(--down),calc((100.1vw-41.8125rem)/1251))] xl:block';
+
+// The page never scrolls. When the window gets lower the gaps close first, then
+// the text shrinks. The plan's sizes come back from 935 px of height up.
+const FIT = [
+  '[--letter-gap:clamp(0.15px,calc((100dvh-665px)/205),1px)]',
+  '[--letter-size:clamp(0.75rem,calc((100dvh-294px)/25),min(4vw,1rem))]',
+  'md:[--letter-gap:clamp(0.35px,calc((100dvh-755px)/294),1px)]',
+  'md:[--letter-size:clamp(0.6875rem,calc((100dvh-422px)/24.6),1.0625rem)]',
+  'xl:[--letter-gap:clamp(0.35px,calc((100dvh-633px)/300),1px)]',
+  'xl:[--letter-size:clamp(0.6875rem,calc((100dvh-325px)/24.6),1.0625rem)]',
+].join(' ');
 
 /** The line breaks of the plan's letter; phones wrap on their own. */
 function Break() {
@@ -55,18 +67,32 @@ export default function Home() {
   return (
     <div className="relative overflow-x-clip bg-paper">
       <LetterPage
+        oneScreen
+        className={FIT}
         header={<SiteHeader />}
+        pictures={
+          <div className="absolute inset-0 flex items-end justify-between [container-type:size]">
+            {(['garden', 'book', 'plants'] as const).map((name) => (
+              <Photo
+                key={name}
+                name={name}
+                className="h-[min(100cqh,calc((100cqw-1.5rem)/2.8))] w-auto"
+              />
+            ))}
+          </div>
+        }
         signOff={
-          <div className="relative">
+          <>
             <p>Sobrement,</p>
-            <Face
-              face="sourire"
-              className="mt-1 mr-0 ml-auto block h-auto w-[5.8125rem] md:absolute md:top-[1.45rem] md:left-[29.28rem] md:m-0"
-            />
-            <p className="pr-0.5 text-right uppercase md:mt-[5.77rem]">
+            {/* On phones the signature stands beside the address. */}
+            <p className="relative mt-[calc(2lh+24*var(--letter-gap))] text-right uppercase md:mt-[calc(92.3*var(--letter-gap))] md:pr-0.5">
+              <Face
+                face="sourire"
+                className="absolute right-0 bottom-full h-auto w-14 md:-right-[2.7rem] md:bottom-[calc(100%-0.3rem)] md:w-[5.8125rem]"
+              />
               Aphra Team
             </p>
-          </div>
+          </>
         }
         address={
           <>
@@ -118,27 +144,22 @@ export default function Home() {
           <Break />
           pour que l’on se contacte.
         </p>
-        <div className="grid grid-cols-3 items-start gap-3 pt-8 xl:hidden">
-          <Photo name="garden" className="h-auto w-full" />
-          <Photo name="book" className="h-auto w-full" />
-          <Photo name="plants" className="h-auto w-full" />
-        </div>
       </LetterPage>
 
       <div className={`${SIDE} left-0`}>
         <Photo
           name="garden"
-          className="absolute top-[315px] right-[calc(77*var(--side))] h-[calc(530*var(--side))] w-[calc(339*var(--side))] object-cover"
+          className="absolute top-[calc(315*var(--down))] right-[calc(77*var(--side))] h-[calc(530*var(--side))] w-[calc(339*var(--side))] object-cover"
         />
       </div>
       <div className={`${SIDE} right-0`}>
         <Photo
           name="book"
-          className="absolute top-[177px] left-[calc(-62.4*var(--side))] h-[calc(361.5*var(--side))] w-[calc(264*var(--side))] object-cover"
+          className="absolute top-[calc(177*var(--down))] left-[calc(-62.4*var(--side))] h-[calc(361.5*var(--side))] w-[calc(264*var(--side))] object-cover"
         />
         <Photo
           name="plants"
-          className="absolute top-[calc(177px+456.8*var(--side))] left-[calc(126.9*var(--side))] h-[calc(264*var(--side))] w-[calc(366*var(--side))] object-cover"
+          className="absolute top-[calc(177*var(--down)+456.8*var(--side))] left-[calc(126.9*var(--side))] h-[calc(264*var(--side))] w-[calc(366*var(--side))] object-cover"
         />
       </div>
     </div>

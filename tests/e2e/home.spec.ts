@@ -89,6 +89,8 @@ test.describe('Site', () => {
 
   // x, y, width and height on Clément's plan, in its own pixels.
   const plan: [string, string, number[]][] = [
+    ['/', 'address', [700.7, 803.7, 518.1, 59.6]],
+    ['/', 'img[src*="plantes"] >> nth=-1', [1421.2, 633.8, 366, 264]],
     ['/recettes', 'a[href$="gin-concombre"]', [105.7, 208.9, 408.4, 755.6]],
     ['/recettes', 'a[href$="vodka-tomate"]', [1405.7, 208.9, 408.4, 755.6]],
     ['/recettes/gin-concombre', 'article', [429, 218.9, 1067.6, 770.5]],
@@ -219,28 +221,54 @@ test.describe('Site', () => {
     });
   }
 
+  // Windows as browsers leave them: MacBook Air and Pro in Chrome and Safari,
+  // with and without bookmarks, then a laptop, tablets and phones, bars shown.
   for (const [width, height] of [
     [1920, 950],
+    [1728, 1000],
+    [1512, 860],
+    [1512, 770],
+    [1470, 800],
+    [1440, 790],
+    [1440, 715],
     [1366, 650],
-    [1280, 720],
+    [1280, 665],
+    [1280, 600],
     [1024, 768],
+    [820, 1180],
     [768, 1024],
-    [390, 844],
+    [430, 932],
+    [393, 852],
+    [393, 659],
     [375, 667],
+    [375, 553],
+    [360, 640],
   ])
-    test(`shows the whole contact page at ${width} x ${height}`, async ({
+    test(`shows home and contact without scrolling at ${width} x ${height}`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
-      await enter(page, '/contact');
-
-      expect(
-        await page.evaluate(
+      await enter(page, '/');
+      const extra = () =>
+        page.evaluate(
           () => document.documentElement.scrollHeight - window.innerHeight,
-        ),
-      ).toBeLessThanOrEqual(0);
+        );
+      expect(await extra(), 'home').toBeLessThanOrEqual(0);
+      // The last line of the letter stays above the health warning.
+      const address = await page
+        .locator('[data-part="site"] address')
+        .boundingBox();
+      const warning = await page
+        .locator('[data-part="site"] footer')
+        .boundingBox();
+      expect((address?.y ?? 0) + (address?.height ?? 0)).toBeLessThan(
+        warning?.y ?? 0,
+      );
+
+      await enter(page, '/contact');
+      expect(await extra(), 'contact').toBeLessThanOrEqual(0);
       const photo = await page.locator('main img').boundingBox();
-      expect(photo?.height ?? 0).toBeGreaterThan(150);
+      expect(photo?.height ?? 0).toBeGreaterThan(100);
     });
 
   test('declares the link preview metadata', async ({ page }) => {
