@@ -1,4 +1,4 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 import { FACES, type FaceName } from '../content/faces';
 import { cn } from '../utils/cn';
@@ -6,16 +6,52 @@ import { cn } from '../utils/cn';
 /** Under the tongue of `langue`, the animated frames are 48 px taller. */
 const FRAME_MARGIN = 48;
 
+/** When the still drawing leaves its place to the frames. */
+const STILL = {
+  hover:
+    'motion-safe:group-hover:opacity-0 motion-safe:group-focus-visible:opacity-0 motion-safe:[@media(hover:none)]:opacity-0',
+  sometimes: 'motion-safe:opacity-0',
+  landed: 'motion-safe:opacity-0',
+  still: '',
+};
+
+const FRAMES = {
+  hover:
+    'opacity-0 group-hover:animate-face group-hover:opacity-100 group-focus-visible:animate-face group-focus-visible:opacity-100 [@media(hover:none)]:animate-face-sometimes [@media(hover:none)]:opacity-100',
+  sometimes: 'animate-face-sometimes',
+  landed: 'animate-face-landed',
+  still: 'opacity-0',
+};
+
 export interface FaceProps {
   face: FaceName;
   /**
    * `hover` plays the face when the `group` around it is reached; without a
    * mouse it plays now and then. `sometimes` always plays now and then.
+   * `landed` plays at once, then now and then; `still` waits for it, with its
+   * frames ready.
    */
-  alive?: 'hover' | 'sometimes';
+  alive?: 'hover' | 'sometimes' | 'landed' | 'still';
   /** Sets the diameter of the moon, for example `w-14`. */
   className?: string;
   style?: CSSProperties;
+}
+
+/** Whether an image has arrived. */
+function useLoaded(src: string | undefined) {
+  const [loaded, setLoaded] = useState<string>();
+  useEffect(() => {
+    if (!src) return;
+    const image = new Image();
+    image.onload = () => {
+      setLoaded(src);
+    };
+    image.src = src;
+    return () => {
+      image.onload = null;
+    };
+  }, [src]);
+  return src !== undefined && loaded === src;
 }
 
 /**
@@ -25,6 +61,8 @@ export interface FaceProps {
  */
 export function Face({ face, alive, className, style }: FaceProps) {
   const { src, width, height } = FACES[face];
+  const frames = src.replace('.webp', '-anime.webp');
+  const loaded = useLoaded(alive ? frames : undefined);
   if (!alive)
     return (
       <img
@@ -37,6 +75,8 @@ export function Face({ face, alive, className, style }: FaceProps) {
       />
     );
 
+  // The drawing stays until its frames are there: never a hole in the card.
+  const shown = loaded ? alive : 'still';
   const onHover = alive === 'hover';
   return (
     <span
@@ -53,25 +93,18 @@ export function Face({ face, alive, className, style }: FaceProps) {
         width={width}
         height={height}
         alt=""
-        className={cn(
-          'block h-auto w-full',
-          onHover
-            ? 'motion-safe:group-hover:opacity-0 motion-safe:group-focus-visible:opacity-0 motion-safe:[@media(hover:none)]:opacity-0'
-            : 'motion-safe:opacity-0',
-        )}
+        className={cn('block h-auto w-full', STILL[shown])}
       />
       <span
         aria-hidden="true"
         data-part="alive"
         style={{
-          backgroundImage: `url(${src.replace('.webp', '-anime.webp')})`,
+          backgroundImage: `url(${frames})`,
           aspectRatio: width / (height + FRAME_MARGIN),
         }}
         className={cn(
           'absolute inset-x-0 top-0 block bg-size-[1600%_100%] motion-reduce:hidden',
-          onHover
-            ? 'opacity-0 group-hover:animate-face group-hover:opacity-100 group-focus-visible:animate-face group-focus-visible:opacity-100 [@media(hover:none)]:animate-face-sometimes [@media(hover:none)]:opacity-100'
-            : 'animate-face-sometimes',
+          FRAMES[shown],
         )}
       />
     </span>

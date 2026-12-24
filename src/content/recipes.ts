@@ -19,6 +19,8 @@ export interface SiteRecipe {
   markersTitle: HandwrittenWord;
   markers: readonly Marker[];
   bottle: string;
+  /** The note of its glass, 1 is the plain sound (kit: `glass`). */
+  pitch: number;
   face: FaceName;
 }
 
@@ -45,6 +47,7 @@ export const SITE_RECIPES: readonly SiteRecipe[] = [
     markersTitle: 'végétal, herbacé',
     markers: markers([4, 2, 2, 3, 5]),
     bottle: '/images/bouteille-gin-concombre.webp',
+    pitch: 1.26,
     face: 'sourire',
   },
   {
@@ -58,6 +61,7 @@ export const SITE_RECIPES: readonly SiteRecipe[] = [
     markersTitle: 'végétal, herbacé',
     markers: markers([4, 2, 2, 3, 5]),
     bottle: '/images/bouteille-rhum-ananas.webp',
+    pitch: 1,
     face: 'clin-d-oeil',
   },
   {
@@ -78,6 +82,7 @@ export const SITE_RECIPES: readonly SiteRecipe[] = [
     markersTitle: 'végétal, herbacé',
     markers: markers([4, 2, 2, 3, 5]),
     bottle: '/images/bouteille-calva-cafe.webp',
+    pitch: 0.84,
     face: 'surprise',
   },
   {
@@ -98,6 +103,7 @@ export const SITE_RECIPES: readonly SiteRecipe[] = [
     markersTitle: 'sapide, piquant',
     markers: markers([3, 1, 1, 3, 3]),
     bottle: '/images/bouteille-vodka-tomate.webp',
+    pitch: 1.12,
     face: 'langue',
   },
 ];

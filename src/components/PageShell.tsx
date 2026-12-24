@@ -18,7 +18,10 @@ export interface PageShellProps {
    * the window, and below xl the body takes the height that is left.
    */
   oneScreen?: boolean;
-  /** What comes after the plan's screen, in the normal flow. */
+  /**
+   * What comes after the plan's screen, in the normal flow. On one screen it
+   * must be 2.5rem high.
+   */
   after?: ReactNode;
   className?: string;
 }
@@ -47,11 +50,18 @@ export function PageShell({
       <main className={cn('w-full flex-1', oneScreen && 'flex flex-col')}>
         <Typewriter>
           <div
-            className={cn('plan px-4 py-12 md:px-12 xl:p-0', className)}
+            className={cn(
+              'plan px-4 md:px-12 xl:p-0',
+              oneScreen ? 'py-2' : 'py-12',
+              className,
+            )}
             style={vars({
               '--h': height,
               '--fit': fit,
-              ...(oneScreen && { '--tall': height }),
+              ...(oneScreen && {
+                '--tall': height,
+                '--after': after ? '2.5rem' : '0px',
+              }),
             })}
           >
             {children}

@@ -57,7 +57,7 @@
     --u: min(
       1px,
       calc(100.1vw / var(--fit, 1920)),
-      calc((100dvh - 13rem) / var(--tall, 1))
+      calc((100dvh - 13rem - var(--after, 0px)) / var(--tall, 1))
     );
     position: relative;
     left: 50%;
@@ -88,6 +88,7 @@
 @theme {
   --animate-face: face 2.4s infinite;
   --animate-face-sometimes: face-sometimes 7s 1.5s infinite;
+  --animate-face-landed: face-sometimes 7s 0.2s infinite;
 
   @keyframes face {
     0% {

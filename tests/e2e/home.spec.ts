@@ -334,6 +334,38 @@ test.describe('Site', () => {
     expect(Math.round(lines)).toBe(5);
   });
 
+  test('turns the bottles under the finger, in a card that stays', async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 393, height: 659 });
+    await enter(page, '/recettes');
+    const stage = page.locator('[data-part="turntable"]');
+    const card = stage.getByRole('link');
+    const bottle = stage.locator('[data-turn="bottle"][data-recipe="1"]');
+    await expect(card).toHaveAttribute('href', '/recettes/gin-concombre');
+    await expect(bottle).toHaveCSS('filter', 'grayscale(1)');
+
+    const box = await stage.boundingBox();
+    if (!box) throw new Error('no card');
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width * 0.8, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.2, y, { steps: 8 });
+    await page.mouse.up();
+
+    // The next bottle comes to the front, in colour. Nothing opens.
+    await expect(card).toHaveAttribute('href', '/recettes/rhum-ananas');
+    await expect(bottle).toHaveCSS('filter', 'grayscale(0)');
+    expect(new URL(page.url()).pathname).toBe('/recettes');
+    expect(await stage.boundingBox()).toEqual(box);
+
+    // A tap opens the recipe in front.
+    await page.mouse.click(box.x + box.width / 2, y);
+    await expect
+      .poll(() => new URL(page.url()).pathname)
+      .toBe('/recettes/rhum-ananas');
+  });
+
   // Windows as browsers leave them: MacBook Air and Pro in Chrome and Safari,
   // with and without bookmarks, then a laptop, tablets and phones, bars shown.
   for (const [width, height] of [
@@ -357,7 +389,7 @@ test.describe('Site', () => {
     [375, 553],
     [360, 640],
   ])
-    test(`shows home and contact without scrolling at ${width} x ${height}`, async ({
+    test(`shows home, recipes and contact without scrolling at ${width} x ${height}`, async ({
       page,
     }) => {
       await page.setViewportSize({ width, height });
@@ -377,6 +409,9 @@ test.describe('Site', () => {
       expect((address?.y ?? 0) + (address?.height ?? 0)).toBeLessThan(
         warning?.y ?? 0,
       );
+
+      await enter(page, '/recettes');
+      expect(await extra(), 'recipes').toBeLessThanOrEqual(0);
 
       await enter(page, '/contact');
       expect(await extra(), 'contact').toBeLessThanOrEqual(0);
