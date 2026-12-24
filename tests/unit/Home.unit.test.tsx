@@ -24,7 +24,7 @@ describe('Home', () => {
     expect(screen.getByText(/23-31 impasse Prudhon/)).toBeInTheDocument();
   });
 
-  it('circles the links of the letter, as in the kit', () => {
+  it('links the three words of the letter, circled on hover only', () => {
     renderHome();
 
     for (const [name, href] of [
@@ -35,6 +35,7 @@ describe('Home', () => {
       const link = screen.getByRole('link', { name });
       expect(link).toHaveAttribute('href', href);
       expect(link.querySelector('svg path')).not.toBeNull();
+      expect(link).toHaveClass('motion-safe:animate-nudge');
     }
     expect(screen.queryByRole('link', { name: 'partenaires' })).toBeNull();
   });

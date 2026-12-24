@@ -3,7 +3,8 @@ import { Link, NavLink, useLocation } from 'react-router';
 
 import { Header, Menu, MenuItem } from '@aphralab/design';
 
-import { BOTTLES_SOLD, MENU_ITEMS } from '../content/site';
+import { MENU_ITEMS } from '../content/site';
+import { useBottlesSold } from '../hooks/useBottlesSold';
 
 export interface SiteHeaderProps {
   /** The page title under the logo. The home page shows the tagline. */
@@ -13,6 +14,7 @@ export interface SiteHeaderProps {
 
 /** The kit header and menu, wired to the site's routes. */
 export function SiteHeader({ title, className }: SiteHeaderProps) {
+  const bottlesSold = useBottlesSold();
   const { pathname } = useLocation();
   // The menu belongs to the page it was opened on, so it closes on navigation.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -42,7 +44,7 @@ export function SiteHeader({ title, className }: SiteHeaderProps) {
         menuOpen={open}
         onMenuToggle={() => setOpenOn(open ? null : pathname)}
         menuId={menuId}
-        bottlesSold={BOTTLES_SOLD}
+        bottlesSold={bottlesSold}
         title={title}
         home={<Link to="/" aria-label="Aphra, accueil" />}
         menu={

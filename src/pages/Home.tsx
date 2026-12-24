@@ -4,6 +4,7 @@ import { CircledLink, LetterPage } from '@aphralab/design';
 
 import { Face } from '../components/Face';
 import { SiteHeader } from '../components/SiteHeader';
+import { cn } from '../utils/cn';
 
 const PHOTOS = {
   garden: {
@@ -26,6 +27,16 @@ const PHOTOS = {
   },
 } as const;
 
+// The photos drift by a few pixels, each at its own pace. They start from
+// their place on the plan. On phones they are small and move less.
+const FLOAT = {
+  garden:
+    'motion-safe:animate-float [--float-x:2px] [--float-y:-4px] xl:[--float-x:5px] xl:[--float-y:-14px]',
+  book: 'motion-safe:animate-float [animation-duration:5.5s] [--float-x:-2px] [--float-y:4px] xl:[--float-x:-4px] xl:[--float-y:12px]',
+  plants:
+    'motion-safe:animate-float [animation-duration:8s] [--float-x:-2px] [--float-y:-4px] xl:[--float-x:-10px] xl:[--float-y:-10px]',
+};
+
 function Photo({
   name,
   className,
@@ -33,14 +44,14 @@ function Photo({
   name: keyof typeof PHOTOS;
   className?: string;
 }) {
-  return <img {...PHOTOS[name]} className={className} />;
+  return <img {...PHOTOS[name]} className={cn(FLOAT[name], className)} />;
 }
 
 // The space on each side of the letter. The photos of the plan are placed in
 // it with `--side`, one pixel of that space on a 1920-wide screen, and `--down`,
 // one pixel of the height of a 1080-high one.
 const SIDE =
-  'pointer-events-none absolute inset-y-0 hidden w-[calc((100%-var(--container-letter))/2)] [--down:min(1px,calc(100dvh/1080))] [--side:min(var(--down),calc((100.1vw-41.8125rem)/1251))] xl:block';
+  'pointer-events-none absolute inset-y-0 hidden w-[calc((100%-var(--container-letter))/2)] [--down:min(1px,calc(100.1dvh/1080))] [--side:min(var(--down),calc((100.1vw-41.8125rem)/1251))] xl:block';
 
 // The page never scrolls. When the window gets lower the gaps close first, then
 // the text shrinks. The plan's sizes come back from 935 px of height up.
@@ -112,7 +123,7 @@ export default function Home() {
           Marque de boisson de dégustation
           <Break />
           fabriquée à l’aide d’une{' '}
-          <CircledLink asChild shape={1}>
+          <CircledLink asChild shape={1} reveal="hover" nudge>
             <Link to="/technique">technique</Link>
           </CircledLink>
           <Break />
@@ -122,7 +133,7 @@ export default function Home() {
           Ici, vous pouvez découvrir nos
           <Break />
           différentes{' '}
-          <CircledLink asChild shape={2}>
+          <CircledLink asChild shape={2} reveal="hover" nudge>
             <Link to="/recettes">recettes</Link>
           </CircledLink>{' '}
           signatures.
@@ -138,7 +149,7 @@ export default function Home() {
           Pour plus amples informations,
           <Break />
           n’hésitez pas à nous{' '}
-          <CircledLink asChild shape={3}>
+          <CircledLink asChild shape={3} reveal="hover" nudge>
             <Link to="/contact">contacter</Link>
           </CircledLink>
           <Break />

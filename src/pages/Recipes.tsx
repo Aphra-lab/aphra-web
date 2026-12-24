@@ -123,7 +123,7 @@ export default function Recipes() {
                   height={1575}
                   alt={`Bouteille Aphra ${recipe.name}`}
                   style={box(spot.bottle)}
-                  className="plan-at max-w-none transition-transform duration-300 group-hover:-translate-y-1"
+                  className="plan-at max-w-none transition duration-500 group-hover:-translate-y-1 group-hover:grayscale-0 group-focus-visible:grayscale-0 [@media(hover:hover)]:grayscale"
                 />
                 <span
                   className="plan-at plan-text text-center uppercase"

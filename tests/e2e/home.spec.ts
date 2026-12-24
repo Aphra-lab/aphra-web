@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 
 const WARNING =
   "L'abus d'alcool est dangereux pour la santé, à consommer avec modération.";
@@ -10,6 +10,15 @@ async function enter(page: Page, path = '/') {
   await page.keyboard.press('Enter');
   await expect(page.locator('[data-part="gate"]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'MENU' })).toBeVisible();
+}
+
+/** How much of the ellipse around a link is drawn, in degrees. */
+function ellipse(link: Locator) {
+  return link
+    .locator('[data-part="ellipse"]')
+    .evaluate((node) =>
+      parseFloat(getComputedStyle(node).getPropertyValue('--drawn')),
+    );
 }
 
 test.describe('Site', () => {
@@ -102,6 +111,8 @@ test.describe('Site', () => {
     test(`matches the site plan at 1920 x 1080: ${path} ${selector}`, async ({
       page,
     }) => {
+      // The photos drift from their place on the plan: hold them still.
+      await page.emulateMedia({ reducedMotion: 'reduce' });
       await page.setViewportSize({ width: 1920, height: 1080 });
       await enter(page, path);
       const real = await page
@@ -130,20 +141,25 @@ test.describe('Site', () => {
     const oui = page.getByRole('button', { name: 'OUI' });
     await expect(page.getByRole('dialog')).toBeFocused();
     await expect(oui).toHaveCSS('outline-style', 'none');
-    await expect(oui.locator('svg')).toHaveCSS('opacity', '0');
+    const drawn = () => ellipse(oui);
+    expect(await drawn()).toBe(0);
 
     await oui.hover();
 
-    await expect(oui.locator('svg')).toHaveCSS('opacity', '1');
+    await expect.poll(drawn).toBe(360);
     await expect(page.locator('html')).toHaveCSS('cursor', /svg/);
     await expect(oui).toHaveCSS('cursor', /svg.*pointer/);
   });
 
-  test('circles the links of the letter', async ({ page }) => {
+  test('circles the links of the letter under the pointer only', async ({
+    page,
+  }) => {
     await enter(page);
 
     const link = page.getByRole('link', { name: 'recettes', exact: true });
-    await expect(link.locator('svg')).toBeVisible();
+    expect(await ellipse(link)).toBe(0);
+    await link.hover();
+    await expect.poll(() => ellipse(link)).toBe(360);
     await link.click();
     await expect.poll(() => new URL(page.url()).pathname).toBe('/recettes');
   });
@@ -190,6 +206,17 @@ test.describe('Site', () => {
           bottle.evaluate((img: HTMLImageElement) => img.naturalWidth),
         )
         .toBeGreaterThan(0);
+  });
+
+  test('colours a bottle under the pointer only', async ({ page }) => {
+    await enter(page, '/recettes');
+    const bottle = page.getByRole('img', { name: /Gin/ });
+    await page.mouse.move(0, 0);
+    await expect(bottle).toHaveCSS('filter', 'grayscale(1)');
+
+    await bottle.hover();
+
+    await expect(bottle).toHaveCSS('filter', 'grayscale(0)');
   });
 
   test('sends unknown paths to the home page', async ({ page }) => {
