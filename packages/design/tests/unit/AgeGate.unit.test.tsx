@@ -132,13 +132,16 @@ describe('AgeGate', () => {
     expect(screen.getByRole('status')).toHaveTextContent(/Ouverture/);
   });
 
-  it('plays the stamp, the tick on hover, the cord and the refusal', async () => {
+  it('plays the stamp, the pen on hover, the cord and the refusal', async () => {
     const play = vi.spyOn(sounds, 'play').mockImplementation(() => undefined);
     const { unmount } = renderGate();
     expect(play).toHaveBeenCalledWith('stamp', expect.any(Number));
 
+    // Later than the sounds of the tests before: two at once make one.
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1e9);
     fireEvent.pointerEnter(screen.getByRole('button', { name: 'OUI' }));
-    expect(play).toHaveBeenCalledWith('hover');
+    expect(play).toHaveBeenCalledWith('pen', 0, 1);
+    now.mockRestore();
 
     await userEvent.click(screen.getByRole('button', { name: 'OUI' }));
     expect(play).toHaveBeenCalledWith('string', expect.any(Number));

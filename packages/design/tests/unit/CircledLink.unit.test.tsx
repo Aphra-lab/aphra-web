@@ -95,6 +95,7 @@ describe('CircledLink', () => {
     const link = screen.getByRole('link', { name: 'technique' });
     expect(link).toHaveClass('motion-safe:animate-nudge');
     expect(link.querySelector('[data-part="ellipse"]')).toHaveClass(
+      'motion-safe:animate-circle-itself',
       'motion-reduce:[--drawn:360deg]',
     );
   });

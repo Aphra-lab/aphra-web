@@ -1,8 +1,11 @@
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 
-import { Slot } from '@radix-ui/react-slot';
+import { Slot, Slottable } from '@radix-ui/react-slot';
 
+import { onPointerReach } from '../../sound/onPointerReach';
 import { cn } from '../../utils/cn';
+import { Ellipse } from '../CircledLink/Ellipse';
+import type { CircledLinkShape } from '../CircledLink/ellipses';
 
 export interface MenuProps {
   id?: string;
@@ -29,21 +32,25 @@ const ROW =
 
 export interface MenuItemProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   asChild?: boolean;
+  /** The pen ellipse drawn around the word under the pointer. */
+  shape?: CircledLinkShape;
   /** A page that does not exist yet: shown, without a link. */
   disabled?: boolean;
 }
 
 export function MenuItem({
   asChild = false,
+  shape = 1,
   disabled = false,
   className,
   children,
+  onPointerEnter,
   ...props
 }: MenuItemProps) {
   const Component = asChild ? Slot : 'a';
 
   return (
-    <li className="border-b border-ink last:border-b-0">
+    <li className="overflow-x-clip border-b border-ink last:border-b-0">
       {disabled ? (
         <span
           aria-disabled="true"
@@ -56,12 +63,20 @@ export function MenuItem({
         <Component
           className={cn(
             ROW,
-            'text-black outline-none hover:bg-ink hover:text-paper focus-visible:bg-ink focus-visible:text-paper aria-[current=page]:underline aria-[current=page]:underline-offset-4',
+            // The link is as wide as its word, for the ellipse; `before` makes
+            // the whole row clickable.
+            'group relative w-fit text-black outline-none before:absolute before:inset-y-0 before:left-0 before:w-60 aria-[current=page]:underline aria-[current=page]:underline-offset-4',
             className,
           )}
           {...props}
+          onPointerEnter={onPointerReach('pen', onPointerEnter)}
         >
-          {children}
+          <Slottable>{children}</Slottable>
+          <Ellipse
+            shape={shape}
+            reveal="hover"
+            className="-inset-x-2 -inset-y-1 xl:-inset-y-0.5"
+          />
         </Component>
       )}
     </li>

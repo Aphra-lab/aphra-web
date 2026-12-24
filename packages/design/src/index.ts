@@ -60,6 +60,7 @@ export type { AgeGateProps, GateBackdrop } from './components/AgeGate/AgeGate';
 export { EnvelopeReveal } from './components/EnvelopeReveal/EnvelopeReveal';
 export type { EnvelopeRevealProps } from './components/EnvelopeReveal/EnvelopeReveal';
 
+export { onPointerReach } from './sound/onPointerReach';
 export { sounds } from './sound/sounds';
 export type { SoundName } from './sound/sounds';
 

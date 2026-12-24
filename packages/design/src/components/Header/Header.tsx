@@ -1,5 +1,7 @@
 import { cloneElement, type ReactElement, type ReactNode } from 'react';
 
+import { onPointerReach } from '../../sound/onPointerReach';
+import { sounds } from '../../sound/sounds';
 import { cn } from '../../utils/cn';
 import { BottleCounter } from '../BottleCounter/BottleCounter';
 import { Logo } from '../Logo/Logo';
@@ -48,7 +50,11 @@ export function Header({
           type="button"
           aria-expanded={menuOpen}
           aria-controls={menuId}
-          onClick={onMenuToggle}
+          onPointerEnter={onPointerReach('hover')}
+          onClick={() => {
+            sounds.play('paper');
+            onMenuToggle();
+          }}
           className="block font-mono text-nav text-black md:text-title outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ink"
         >
           MENU

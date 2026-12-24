@@ -279,12 +279,7 @@ export function AgeGate({
             </p>
             <div className="flex gap-12">
               <CircledLink asChild reveal="hover" shape={1} className={BUTTON}>
-                <button
-                  type="button"
-                  disabled={refused}
-                  onPointerEnter={() => sounds.play('hover')}
-                  onClick={onYes}
-                >
+                <button type="button" disabled={refused} onClick={onYes}>
                   OUI
                 </button>
               </CircledLink>
@@ -292,7 +287,6 @@ export function AgeGate({
                 <button
                   type="button"
                   disabled={refused}
-                  onPointerEnter={() => sounds.play('hover')}
                   onClick={() => setRefused(true)}
                 >
                   NON

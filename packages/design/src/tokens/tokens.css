@@ -53,26 +53,34 @@
   --animate-stamp-strike: stamp-strike 320ms cubic-bezier(0.6, 0, 0.9, 0.5)
     400ms both;
 
-  /* A word of the letter gives a small jump now and then: it can be clicked. */
-  --animate-nudge: nudge 6s ease-in-out infinite;
-  /* A picture drifts by --float-x and --float-y, and back. */
-  --animate-float: float 7s ease-in-out infinite alternate;
   --animate-digit-in: digit-in 450ms var(--ease-paper) both;
 
   @keyframes nudge {
     0%,
-    88%,
+    6%,
     100% {
       transform: none;
     }
-    91% {
+    1.5% {
       transform: translateY(-4px) rotate(-3deg);
     }
-    94% {
+    3% {
       transform: translateY(1px) rotate(2deg);
     }
-    97% {
+    4.5% {
       transform: translateY(-1px) rotate(-1deg);
+    }
+  }
+  @keyframes circle-itself {
+    0%,
+    3%,
+    26%,
+    100% {
+      --drawn: 0deg;
+    }
+    8%,
+    22% {
+      --drawn: 360deg;
     }
   }
   @keyframes float {
@@ -142,6 +150,23 @@
   :root {
     --text-body: 0.9375rem;
   }
+}
+
+/*
+ * Inline: each element sets its own --turn or --float-for, which a plain theme
+ * variable would read once, on the root.
+ */
+@theme inline {
+  /*
+   * A word of the letter gives a small jump, then a circle draws itself around
+   * it for a moment: it can be clicked. The three words take turns
+   * (`--turn`).
+   */
+  --animate-nudge: nudge 12s ease-in-out var(--turn, 0s) infinite;
+  --animate-circle-itself: circle-itself 12s ease-in-out var(--turn, 0s)
+    infinite;
+  /* A picture drifts by --float-x and --float-y, and back. */
+  --animate-float: float var(--float-for, 7s) ease-in-out infinite alternate;
 }
 
 /* How much of the ellipse of a CircledLink is drawn. */

@@ -41,9 +41,9 @@ Rules for any AI assistant that writes code with the Aphra design kit. The repos
 - `AgeGate` keeps OUI in the browser by default. `remember={false}` shows the envelope on every arrival; `aphra-web` uses it.
 - `AgeGate` lies on a solid colour: `backdrop` is `black` (default), `ink`, `brown` or `red`. No picture and no other colour behind the envelope: the health warning must stay readable.
 - After OUI the page mounts hidden and its letter column (`LetterPage`, `data-part="letter-sheet"`) comes out of the envelope as an A4 sheet while the envelope drops, in one movement: a still copy that then grows until it lies exactly on the page, then the rest of the page fades in. A page without `LetterPage` gives its centre strip. Do not animate the top of a page on load: the copy is taken 2.6 s after OUI and must match the page.
-- Sounds come from `sounds` (`sounds.play('hover' | 'stamp' | 'refused' | 'string')`), made with Web Audio. Do not add audio files. They stay silent before the visitor's first click or key press, and for visitors who ask for less motion. `sounds.muted = true` turns them off.
+- Sounds come from `sounds` (`SoundName` lists them), made with Web Audio. Do not add audio files. They stay silent before the visitor's first click or key press, and for visitors who ask for less motion. `sounds.muted = true` turns them off. What the mouse reaches uses `onPointerReach(name)`: one sound at a time, none for a finger.
 - The dialog takes the focus on arrival, not OUI: nothing is outlined or circled before the pointer or Tab. Do not put `autoFocus` back.
-- OUI and NON use `CircledLink` with `reveal="hover"`. Links in running text use `reveal="hover" nudge`: the word jumps a little now and then, and the ellipse is drawn under the pointer (Jérôme, 24 December 2026). Navigation links outside the text keep the default, always drawn.
+- OUI and NON use `CircledLink` with `reveal="hover"`. Links in running text use `reveal="hover" nudge`: the word jumps a little and circles itself now and then, and the ellipse is drawn under the pointer (Jérôme, 24 December 2026). Menu rows are circled under the pointer too. Navigation links outside the text keep the default, always drawn.
 
 ## Pages
 
