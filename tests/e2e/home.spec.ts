@@ -302,6 +302,38 @@ test.describe('Site', () => {
     });
   }
 
+  test('shows phones the letter alone, on the lines of the plan', async ({
+    page,
+  }) => {
+    const photos: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/images/accueil-'))
+        photos.push(request.url());
+    });
+    await page.setViewportSize({ width: 375, height: 667 });
+    await enter(page);
+
+    const site = page.locator('[data-part="site"]');
+    await expect(site.locator('[data-part="letter-sheet"]')).toHaveCSS(
+      'border-left-width',
+      '0px',
+    );
+    for (const photo of await site.locator('img[src*="accueil-"]').all())
+      await expect(photo).toBeHidden();
+    expect(photos).toEqual([]);
+
+    // Five lines, as written: none wraps on its own.
+    const lines = await site
+      .locator('main p')
+      .first()
+      .evaluate(
+        (p) =>
+          p.getBoundingClientRect().height /
+          parseFloat(getComputedStyle(p).lineHeight),
+      );
+    expect(Math.round(lines)).toBe(5);
+  });
+
   // Windows as browsers leave them: MacBook Air and Pro in Chrome and Safari,
   // with and without bookmarks, then a laptop, tablets and phones, bars shown.
   for (const [width, height] of [

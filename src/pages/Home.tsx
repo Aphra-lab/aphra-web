@@ -28,7 +28,8 @@ const PHOTOS = {
 } as const;
 
 // The photos drift by a few pixels, each at its own pace. They start from
-// their place on the plan. On phones they are small and move less.
+// their place on the plan. On tablets they are small and move less. Phones do
+// not show them, nor load them.
 const FLOAT = {
   garden:
     'motion-safe:animate-float [--float-x:2px] [--float-y:-4px] xl:[--float-x:5px] xl:[--float-y:-14px]',
@@ -47,6 +48,7 @@ function Photo({
   return (
     <img
       {...PHOTOS[name]}
+      loading="lazy"
       onPointerEnter={onPointerReach(name === 'book' ? 'paper' : 'leaves')}
       className={cn('pointer-events-auto', FLOAT[name], className)}
     />
@@ -62,23 +64,14 @@ const SIDE =
 // The page never scrolls. When the window gets lower the gaps close first, then
 // the text shrinks. The plan's sizes come back from 935 px of height up.
 const FIT = [
-  '[--letter-gap:clamp(0.15px,calc((100dvh-665px)/205),1px)]',
-  '[--letter-size:clamp(0.75rem,calc((100dvh-294px)/25),min(4vw,1rem))]',
+  // Phones: small enough for the plan's own lines, 39 letters at most.
+  '[--letter-gap:clamp(0.15px,calc((100dvh-515px)/150),1.9px)]',
+  '[--letter-size:clamp(0.6875rem,calc((100dvh-235px)/24.6),min(3.45vw,0.875rem))]',
   'md:[--letter-gap:clamp(0.35px,calc((100dvh-755px)/294),1px)]',
   'md:[--letter-size:clamp(0.6875rem,calc((100dvh-422px)/24.6),1.0625rem)]',
   'xl:[--letter-gap:clamp(0.35px,calc((100dvh-633px)/300),1px)]',
   'xl:[--letter-size:clamp(0.6875rem,calc((100dvh-325px)/24.6),1.0625rem)]',
 ].join(' ');
-
-/** The line breaks of the plan's letter; phones wrap on their own. */
-function Break() {
-  return (
-    <>
-      {' '}
-      <br className="hidden md:inline" />
-    </>
-  );
-}
 
 export default function Home() {
   return (
@@ -127,17 +120,17 @@ export default function Home() {
           Vous êtes sur le site internet d’Aphra.
           <br />
           Marque de boisson de dégustation
-          <Break />
+          <br />
           fabriquée à l’aide d’une{' '}
           <CircledLink asChild shape={1} reveal="hover" nudge>
             <Link to="/technique">technique</Link>
           </CircledLink>
-          <Break />
+          <br />
           de clarification artisanale.
         </p>
         <p>
           Ici, vous pouvez découvrir nos
-          <Break />
+          <br />
           différentes{' '}
           <CircledLink asChild shape={2} reveal="hover" nudge>
             <Link to="/recettes">recettes</Link>
@@ -146,19 +139,19 @@ export default function Home() {
         </p>
         <p>
           Nous travaillons main dans la main
-          <Break />
+          <br />
           avec différents partenaires à Paris
-          <Break />
+          <br />
           et worldwide.
         </p>
         <p>
           Pour plus amples informations,
-          <Break />
+          <br />
           n’hésitez pas à nous{' '}
           <CircledLink asChild shape={3} reveal="hover" nudge>
             <Link to="/contact">contacter</Link>
           </CircledLink>
-          <Break />
+          <br />
           pour que l’on se contacte.
         </p>
       </LetterPage>
