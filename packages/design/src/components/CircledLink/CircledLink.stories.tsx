@@ -34,6 +34,10 @@ export const Shapes: Story = {
     </p>
   ),
 };
+export const Nudge: Story = {
+  args: { reveal: 'hover', nudge: true },
+  render: InASentence.render,
+};
 export const OnHover: Story = {
   args: { reveal: 'hover', children: 'survolez-moi' },
   render: (args) => (

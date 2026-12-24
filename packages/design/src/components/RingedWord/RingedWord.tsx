@@ -16,13 +16,13 @@ export function RingedWord({
   return (
     <Tag
       aria-label={children}
-      className={cn('flex font-mono text-nav text-ink', className)}
+      className={cn('flex font-mono text-nav font-light text-black', className)}
     >
       {[...children.toUpperCase()].map((letter, i) => (
         <span
           key={`${letter}-${i}`}
           aria-hidden="true"
-          className="relative flex size-[1.6em] items-center justify-center"
+          className="relative flex size-[1.325em] items-center justify-center pt-[0.06em] leading-none"
         >
           <Ring className="absolute inset-0 size-full" />
           {letter}

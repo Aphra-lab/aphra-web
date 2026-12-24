@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 import { cn } from '../../utils/cn';
 
 const DIGITS = 6;
@@ -15,7 +17,11 @@ export interface BottleCounterProps {
 }
 
 export function BottleCounter({ value, className }: BottleCounterProps) {
-  const classes = cn('font-mono text-nav tabular-nums text-ink', className);
+  const [first] = useState(value);
+  const classes = cn(
+    'font-mono text-nav tabular-nums',
+    className ?? 'text-ink',
+  );
 
   if (!isCount(value)) {
     return (
@@ -27,10 +33,31 @@ export function BottleCounter({ value, className }: BottleCounterProps) {
   }
 
   const count = Math.trunc(value);
+  const digits = String(count).padStart(DIGITS, '0');
+  const before = String(count - 1).padStart(DIGITS, '0');
   const noun = count <= 1 ? 'bouteille vendue' : 'bouteilles vendues';
   return (
     <p className={classes}>
-      <span aria-hidden="true">{String(count).padStart(DIGITS, '0')}</span>
+      <span aria-hidden="true">
+        {value === first
+          ? digits
+          : Array.from(digits, (digit, i) => (
+              // One more bottle: the digits that changed roll in from below.
+              <span
+                key={`${i}-${digit}`}
+                className="inline-block [clip-path:inset(0)]"
+              >
+                <span
+                  className={cn(
+                    'inline-block',
+                    digit !== before[i] && 'motion-safe:animate-digit-in',
+                  )}
+                >
+                  {digit}
+                </span>
+              </span>
+            ))}
+      </span>
       <span className="sr-only">{`${frenchNumber.format(count)} ${noun}`}</span>
     </p>
   );

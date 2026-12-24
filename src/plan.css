@@ -1,0 +1,138 @@
+/*
+ * The site plan, to the pixel. `.plan` is one 1920-wide screen of the plan;
+ * `--u` is the size of one of its pixels. `plan-at` and `plan-text` place and
+ * size an element from xl up, and leave the normal flow alone below. Inside a
+ * `.plan-card` they apply at every width, in proportion to the card.
+ * The values come from src/utils/plan.ts.
+ */
+@property --x {
+  syntax: '*';
+  inherits: false;
+}
+@property --y {
+  syntax: '*';
+  inherits: false;
+}
+@property --w {
+  syntax: '*';
+  inherits: false;
+}
+@property --h {
+  syntax: '*';
+  inherits: false;
+}
+@property --s {
+  syntax: '*';
+  inherits: false;
+}
+@property --l {
+  syntax: '*';
+  inherits: false;
+}
+
+.plan-card {
+  --u: calc(100cqw / var(--card));
+  position: relative;
+  display: block;
+}
+
+.plan-card .plan-at {
+  position: absolute;
+  top: calc(var(--y) * var(--u));
+  left: calc(var(--x) * var(--u));
+  width: calc(var(--w) * var(--u));
+  height: calc(var(--h) * var(--u));
+}
+
+.plan-card .plan-text {
+  font-size: max(var(--min, 11px), calc(var(--s) * var(--u)));
+  line-height: calc(var(--l) / var(--s));
+  letter-spacing: 0;
+}
+
+@media (width >= 80rem) {
+  .plan {
+    /* 100.1vw: Firefox cuts the vw part to 1/60 px, and 1px became 0.983px. */
+    /* 13rem: the header, the health warning and the space around it. */
+    --u: min(
+      1px,
+      calc(100.1vw / var(--fit, 1920)),
+      calc((100dvh - 13rem - var(--after, 0px)) / var(--tall, 1))
+    );
+    position: relative;
+    left: 50%;
+    width: calc(1920 * var(--u));
+    height: calc(var(--h) * var(--u));
+    margin-left: calc(-960 * var(--u));
+  }
+
+  .plan .plan-at {
+    position: absolute;
+    top: calc(var(--y) * var(--u));
+    left: calc(var(--x) * var(--u));
+    width: calc(var(--w) * var(--u));
+    height: calc(var(--h) * var(--u));
+  }
+
+  .plan .plan-text {
+    font-size: max(var(--min, 11px), calc(var(--s) * var(--u)));
+    line-height: calc(var(--l) / var(--s));
+    letter-spacing: 0;
+  }
+}
+
+/*
+ * The 16 frames of a living face stand side by side: they are stepped through,
+ * then the face rests on the last one, which is the drawing itself.
+ */
+@theme {
+  --animate-face: face 2.4s infinite;
+  --animate-face-sometimes: face-sometimes 7s 1.5s infinite;
+  --animate-face-landed: face-sometimes 7s 0.2s infinite;
+
+  @keyframes face {
+    0% {
+      background-position: 0 0;
+      animation-timing-function: steps(15, end);
+    }
+    62%,
+    100% {
+      background-position: 100% 0;
+    }
+  }
+  @keyframes face-sometimes {
+    0% {
+      background-position: 0 0;
+      animation-timing-function: steps(15, end);
+    }
+    21%,
+    100% {
+      background-position: 100% 0;
+    }
+  }
+}
+
+/*
+ * The pointer is the paper dot of the site plan (Clément, 4 December 2026):
+ * 29.5 px, ink line. Over a link or a button it is empty, so that the word
+ * under it can still be read.
+ */
+@media (pointer: fine) {
+  :root {
+    --dot: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32'%3E%3Ccircle cx='16' cy='16' r='14.7' fill='%23fdfcf2' stroke='%23374036' stroke-width='1.2'/%3E%3C/svg%3E")
+      16 16;
+    --ring: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none' stroke-width='1.2'%3E%3Ccircle cx='16' cy='16' r='15.3' stroke='%23fdfcf2'/%3E%3Ccircle cx='16' cy='16' r='14.1' stroke='%23374036'/%3E%3C/svg%3E")
+      16 16;
+  }
+
+  *,
+  *::before,
+  *::after {
+    cursor: var(--dot), auto !important;
+  }
+
+  :is(a, button, [data-part='envelope-exit']),
+  :is(a, button, [data-part='envelope-exit']) * {
+    cursor: var(--ring), pointer !important;
+  }
+}

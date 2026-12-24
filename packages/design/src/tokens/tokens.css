@@ -1,3 +1,4 @@
+@import '@fontsource/dm-mono/300.css';
 @import '@fontsource/dm-mono/400.css';
 @import '@fontsource/dm-mono/400-italic.css';
 @import '@fontsource/dm-mono/500.css';
@@ -21,16 +22,19 @@
     'Magnolia Cora Smooth Script', 'Snell Roundhand', 'Segoe Script', cursive;
 
   --text-body: 1.0625rem;
-  --text-body--line-height: 1.05;
+  --text-body--line-height: 1.1675;
   --text-caption: 0.75rem;
   --text-caption--line-height: 1.1;
   --text-caption--letter-spacing: 0.04em;
   --text-nav: 1rem;
   --text-nav--line-height: 1.2;
+  /* MENU, the counter, page titles and menu rows of the site plan. */
+  --text-title: 1.29375rem;
+  --text-title--line-height: 1;
   --text-legal: 0.75rem;
   --text-legal--line-height: 1.4;
 
-  --container-letter: 46.125rem;
+  --container-letter: 41.8125rem;
   --container-measure: 40ch;
 
   --ease-paper: cubic-bezier(0.65, 0, 0.35, 1);
@@ -41,11 +45,54 @@
   --animate-cord-clock: cord-clock 4.2s linear both;
   --animate-flap-open: flap-open 600ms var(--ease-paper) 2.96s both;
   --animate-envelope-settle: envelope-settle 600ms var(--ease-paper) 2.96s both;
-  --animate-card-rise: card-rise 1.2s var(--ease-paper) 3.44s both;
+  --animate-card-rise: card-rise 720ms var(--ease-paper) 3.44s both;
+  /* The letter passes in front of the open flap; EnvelopeReveal moves it. */
+  --animate-letter-front: letter-front 1ms linear 3.3s both;
+  --animate-site-in: fade-in 550ms ease-out both;
   --animate-fade-in: fade-in 200ms ease-out both;
   --animate-stamp-strike: stamp-strike 320ms cubic-bezier(0.6, 0, 0.9, 0.5)
     400ms both;
 
+  --animate-digit-in: digit-in 450ms var(--ease-paper) both;
+
+  @keyframes nudge {
+    0%,
+    6%,
+    100% {
+      transform: none;
+    }
+    1.5% {
+      transform: translateY(-4px) rotate(-3deg);
+    }
+    3% {
+      transform: translateY(1px) rotate(2deg);
+    }
+    4.5% {
+      transform: translateY(-1px) rotate(-1deg);
+    }
+  }
+  @keyframes circle-itself {
+    0%,
+    3%,
+    26%,
+    100% {
+      --drawn: 0deg;
+    }
+    8%,
+    22% {
+      --drawn: 360deg;
+    }
+  }
+  @keyframes float {
+    to {
+      transform: translate(var(--float-x, 0), var(--float-y, -8px));
+    }
+  }
+  @keyframes digit-in {
+    from {
+      transform: translateY(110%);
+    }
+  }
   @keyframes cord-clock {
     from {
       --cord-clock: 0;
@@ -65,9 +112,13 @@
     }
   }
   @keyframes card-rise {
-    60%,
     to {
       transform: translateY(-113%);
+    }
+  }
+  @keyframes letter-front {
+    to {
+      z-index: 10;
     }
   }
   @keyframes fade-in {
@@ -99,4 +150,28 @@
   :root {
     --text-body: 0.9375rem;
   }
+}
+
+/*
+ * Inline: each element sets its own --turn or --float-for, which a plain theme
+ * variable would read once, on the root.
+ */
+@theme inline {
+  /*
+   * A word of the letter gives a small jump, then a circle draws itself around
+   * it for a moment: it can be clicked. The three words take turns
+   * (`--turn`).
+   */
+  --animate-nudge: nudge 12s ease-in-out var(--turn, 0s) infinite;
+  --animate-circle-itself: circle-itself 12s ease-in-out var(--turn, 0s)
+    infinite;
+  /* A picture drifts by --float-x and --float-y, and back. */
+  --animate-float: float var(--float-for, 7s) ease-in-out infinite alternate;
+}
+
+/* How much of the ellipse of a CircledLink is drawn. */
+@property --drawn {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 0deg;
 }
