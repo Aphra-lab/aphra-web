@@ -44,6 +44,18 @@ describe('LetterPage', () => {
     );
   });
 
+  it('takes the height of the window on one screen, pictures included', () => {
+    const { container } = render(
+      <LetterPage oneScreen pictures={<img alt="Livre" />}>
+        <p>Bienvenue,</p>
+      </LetterPage>,
+    );
+
+    expect(container.firstChild).toHaveClass('h-dvh');
+    expect(container.firstChild).not.toHaveClass('min-h-screen');
+    expect(screen.getByAltText('Livre')).toBeInTheDocument();
+  });
+
   it('draws the ruled column on paper', () => {
     const { container } = render(
       <LetterPage>
