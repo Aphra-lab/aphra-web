@@ -1,123 +1,10 @@
-import { useCallback } from 'react';
-
 import { WORDMARK } from '@aphralab/design';
 
-import {
-  COLOURS,
-  LOGOMARK,
-  LOGOTYPE,
-  OPACITIES,
-  PROTECTION,
-  VARIANTS,
-} from './content';
+import { COLOURS, LOGOMARK, OPACITIES, PROTECTION, VARIANTS } from './content';
 import { Ink, Scene, Words } from './Scene';
 import { seg } from './seg';
 import { cn } from '../utils/cn';
 import { vars } from '../utils/plan';
-
-export function LogotypeStory() {
-  return (
-    <Scene chapter="1.Logotype" screens={2.6} tone="dark" className="b-centre">
-      <Words from={0.05} to={0.85} className="b-statement">
-        {LOGOTYPE[0]}
-      </Words>
-    </Scene>
-  );
-}
-
-/** Where the magnifier stops: corners of the wordmark, in its own units. */
-const CORNERS = [
-  [153, 273],
-  [236, 99],
-  [335, 301],
-  [453, 103],
-  [577, 272],
-  [734, 264],
-] as const;
-/** The dashed guides between the letters (page 3). */
-const GUIDES = [130, 316, 434, 543, 632, 738];
-const LENS = 88;
-
-function along(p: number) {
-  const step = Math.min(0.9999, Math.max(0, p)) * (CORNERS.length - 1);
-  const i = Math.floor(step);
-  const t = step - i;
-  const e = t * t * (3 - 2 * t);
-  const [ax, ay] = CORNERS[i];
-  const [bx, by] = CORNERS[i + 1];
-  return { x: ax + (bx - ax) * e, y: ay + (by - ay) * e };
-}
-
-export function Magnifier() {
-  const paint = useCallback((p: number, node: HTMLElement) => {
-    const { x, y } = along((p - 0.22) / 0.7);
-    const cx = x + 96;
-    const cy = y - 128;
-    const set = (name: string, values: Record<string, number | string>) => {
-      const target = node.querySelector(`[data-lens="${name}"]`);
-      for (const [key, value] of Object.entries(values))
-        target?.setAttribute(key, String(value));
-    };
-    set('clip', { cx, cy });
-    set('rim', { cx, cy });
-    set('point', { cx: x, cy: y });
-    const reach = Math.hypot(96, 128);
-    set('line', {
-      x1: x,
-      y1: y,
-      x2: cx - (96 / reach) * LENS,
-      y2: cy + (128 / reach) * LENS,
-    });
-    set('inside', {
-      transform: `translate(${cx} ${cy}) scale(3.6) translate(${-x} ${-y})`,
-    });
-  }, []);
-
-  return (
-    <Scene chapter="1.Logotype" screens={3.4} paint={paint} className="b-stack">
-      <svg
-        role="img"
-        aria-label="Le logotype Aphra, ses lettres séparées par des repères, et une loupe sur ses angles arrondis."
-        viewBox="60 -110 800 500"
-        className="b-magnifier"
-      >
-        <defs>
-          <clipPath id="lens">
-            <circle data-lens="clip" r={LENS} />
-          </clipPath>
-        </defs>
-        {GUIDES.map((x, i) => (
-          <g
-            key={x}
-            className="b-seg b-guide"
-            style={seg(i * 0.025, 0.12 + i * 0.025)}
-          >
-            <path d={`M${x} 40V390M${x + 6} 40V390`} />
-          </g>
-        ))}
-        <path d={WORDMARK.d} fill="currentColor" />
-        <g className="b-seg b-fade" style={seg(0.12, 0.2)}>
-          <line data-lens="line" className="b-line" />
-          <circle data-lens="point" r={4} className="b-line" />
-          <g clipPath="url(#lens)">
-            <rect
-              x="-200"
-              y="-300"
-              width="1300"
-              height="900"
-              className="b-page"
-            />
-            <path data-lens="inside" d={WORDMARK.d} fill="currentColor" />
-          </g>
-          <circle data-lens="rim" r={LENS} className="b-line" />
-        </g>
-      </svg>
-      <Words from={0.2} to={0.9} className="b-lead">
-        {LOGOTYPE[1]}
-      </Words>
-    </Scene>
-  );
-}
 
 export function Moonrise() {
   return (
@@ -128,7 +15,7 @@ export function Moonrise() {
       className="b-moonrise"
     >
       <div className="b-seg b-moon-aside" style={seg(0.42, 0.62)}>
-        <div className="b-seg b-moon-rise" style={seg(0, 0.44)}>
+        <div className="b-seg b-moon-rise" style={seg(-0.4, 0.4)}>
           <Ink name="lune" ratio={1} />
         </div>
       </div>

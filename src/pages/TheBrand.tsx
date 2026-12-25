@@ -4,14 +4,14 @@ import { HealthWarning, RingedWord } from '@aphralab/design';
 
 import {
   Colours,
-  LogotypeStory,
-  Magnifier,
   Moonrise,
   Opacities,
   Protection,
   Variants,
 } from '../brand/identity';
+import { Finale } from '../brand/Finale';
 import { Columns, Fluted, Opening } from '../brand/imagery';
+import { Logotype } from '../brand/Logotype';
 import { Cards, Feed, Packaging, Posters } from '../brand/products';
 import {
   Celery,
@@ -20,7 +20,6 @@ import {
   Script,
   Typeface,
 } from '../brand/writing';
-import { Zoom } from '../brand/Zoom';
 import { watchScene, type Tone } from '../brand/engine';
 import { SiteHeader } from '../components/SiteHeader';
 import { cn } from '../utils/cn';
@@ -101,11 +100,9 @@ export default function TheBrand() {
       </div>
       <SideTab />
       <main>
-        <Zoom chapter="">
+        <Logotype>
           <Cover heading />
-        </Zoom>
-        <LogotypeStory />
-        <Magnifier />
+        </Logotype>
         <Moonrise />
         <Protection />
         <Variants />
@@ -125,9 +122,9 @@ export default function TheBrand() {
         <Feed />
         <Cards />
         <Packaging />
-        <Zoom chapter="" backwards>
+        <Finale>
           <Cover />
-        </Zoom>
+        </Finale>
       </main>
     </div>
   );

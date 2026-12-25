@@ -455,6 +455,20 @@ test.describe('Site', () => {
 });
 
 test.describe('The Brand', () => {
+  /** The only way in: the menu. */
+  async function openBrand(page: Page) {
+    await enter(page);
+    await page.getByRole('button', { name: 'MENU' }).click();
+    await page.getByRole('link', { name: 'The Brand' }).click();
+    await expect(page).toHaveURL(/the-brand$/);
+  }
+
+  test('is never the page behind the envelope', async ({ page }) => {
+    await enter(page, '/the-brand');
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByText(/Bienvenue/)).toBeVisible();
+  });
+
   const progress = (page: Page, index: number) =>
     page
       .locator('[data-part="scene"]')
@@ -464,17 +478,14 @@ test.describe('The Brand', () => {
   test('opens from the menu and unrolls as the page is scrolled', async ({
     page,
   }) => {
-    await enter(page);
-    await page.getByRole('button', { name: 'MENU' }).click();
-    await page.getByRole('link', { name: 'The Brand' }).click();
-    await expect(page).toHaveURL(/the-brand$/);
+    await openBrand(page);
     await expect(page.getByText(WARNING).first()).toBeVisible();
 
     expect(await progress(page, 0)).toBe(0);
     await page.evaluate(() => {
       window.scrollTo(0, window.innerHeight);
     });
-    await expect.poll(() => progress(page, 0)).toBeGreaterThan(0.2);
+    await expect.poll(() => progress(page, 0)).toBeGreaterThan(0.1);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth - window.innerWidth,
@@ -482,10 +493,47 @@ test.describe('The Brand', () => {
     ).toBeLessThanOrEqual(0);
   });
 
+  test('keeps the wordmark in the middle while its two texts scroll past', async ({
+    page,
+  }) => {
+    await openBrand(page);
+    const scene = page.locator('[data-part="scene"]').first();
+    /** The middle of the wordmark and the tops of both texts, at `share`. */
+    const look = async (share: number) => {
+      await scene.evaluate((node, at) => {
+        window.scrollTo(
+          0,
+          (node.getBoundingClientRect().height - window.innerHeight) * at,
+        );
+      }, share);
+      await expect.poll(() => progress(page, 0)).toBeCloseTo(share, 2);
+      return scene.evaluate((node) => {
+        const word = node.querySelector(
+          '[data-logo="word"] > path:not(.b-guide)',
+        );
+        const box = word?.getBoundingClientRect() ?? new DOMRect();
+        return {
+          word: (box.left + box.right) / 2 / window.innerWidth,
+          texts: [...node.querySelectorAll('.b-box')].map(
+            (text) => text.getBoundingClientRect().top,
+          ),
+        };
+      });
+    };
+    const first = await look(0.35);
+    const second = await look(0.68);
+    expect(first.word).toBeCloseTo(0.5, 1);
+    expect(second.word).toBeCloseTo(first.word, 2);
+    expect(second.texts[0]).toBeLessThan(first.texts[0]);
+    expect(second.texts[1]).toBeLessThan(first.texts[1]);
+    // One after the other.
+    expect(first.texts[0]).toBeLessThan(first.texts[1]);
+  });
+
   test('starts again from the top once the end is reached', async ({
     page,
   }) => {
-    await enter(page, '/the-brand');
+    await openBrand(page);
     await expect(page.locator('[data-part="scene"]').first()).toBeVisible();
     await page.evaluate(() => {
       window.scrollTo(0, document.documentElement.scrollHeight);
@@ -497,9 +545,7 @@ test.describe('The Brand', () => {
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto('/the-brand');
-    await page.getByRole('button', { name: 'OUI' }).click();
-    await expect(page.locator('[data-part="gate"]')).toHaveCount(0);
+    await openBrand(page);
     await expect(page.locator('[data-part="scene"]').first()).toBeVisible();
     await page.evaluate(() => {
       window.scrollTo(0, document.documentElement.scrollHeight);

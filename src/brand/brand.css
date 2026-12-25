@@ -59,14 +59,6 @@
 
 /* Texts */
 
-.b-statement {
-  max-width: 24ch;
-  font-size: clamp(1.5rem, min(4.6vw, 7.4dvh), 5.5rem);
-  font-weight: 300;
-  line-height: 1.08;
-  letter-spacing: -0.045em;
-}
-
 .b-lead {
   max-width: 38ch;
   font-size: clamp(1.0625rem, min(1.9vw, 3.2dvh), 2rem);
@@ -252,23 +244,88 @@
 
 /* 1. Logotype, logomark */
 
-.b-magnifier {
-  width: min(92vw, 120dvh);
-  max-height: 66dvh;
-  overflow: visible;
+/* Lines keep their thickness while the wordmark changes size. */
+.b-logotype :is(.b-line, .b-guide) {
+  vector-effect: non-scaling-stroke;
 }
 
 .b-guide {
   fill: none;
   stroke: currentColor;
-  stroke-dasharray: 7 6;
+  stroke-dasharray: 9 9;
   stroke-width: 1;
-  opacity: 0.55;
-  transform: translateY(calc((1 - var(--e)) * -520px));
+  opacity: 0.6;
+  clip-path: inset(0 -10px calc((1 - var(--e)) * 100%));
 }
 
 .b-page {
   fill: var(--color-paper);
+}
+
+/* Where the two texts scroll past the wordmark, under it on phones. */
+.b-lane {
+  position: absolute;
+  inset: 52dvh 0 0;
+  overflow: clip;
+  mask-image: linear-gradient(transparent, #000 3rem);
+}
+
+/*
+ * A frame of the brandbook: thin lines, and a second box over its corner. It
+ * crosses the lane and slows down in the middle, the time to read it.
+ */
+.b-box {
+  --u: calc(var(--t) - 0.5);
+  --k: calc(0.5 + 0.22 * var(--u) + 3.12 * var(--u) * var(--u) * var(--u));
+
+  position: absolute;
+  top: calc(var(--k) * -100% + 100%);
+  left: var(--edge);
+  width: min(calc(100vw - 2 * var(--edge) - 1.5rem), 30rem);
+  padding: 1.25rem;
+  border: 1px solid;
+  transform: translateY(calc(var(--k) * (-100% - 3rem)));
+}
+
+.b-box::after {
+  position: absolute;
+  right: -1.5rem;
+  bottom: -2.75rem;
+  width: 42%;
+  height: 3.5rem;
+  border: 1px solid;
+  content: '';
+}
+
+.b-box-right {
+  right: var(--edge);
+  left: auto;
+}
+
+.b-box-right::after {
+  right: auto;
+  left: -1.5rem;
+}
+
+.b-box-text {
+  font-size: clamp(0.875rem, 1.15vw, 1.25rem);
+  line-height: 1.35;
+}
+
+@media (width >= 64rem) {
+  .b-lane {
+    inset: 0;
+    mask-image: none;
+  }
+
+  .b-box {
+    width: 23vw;
+    padding: 1.5rem;
+  }
+
+  .b-box-right {
+    right: 5.5vw;
+  }
 }
 
 .b-moonrise {

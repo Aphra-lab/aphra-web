@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -29,6 +29,10 @@ function ScrollToTop() {
 }
 
 export function SiteRoutes() {
+  // The envelope always opens on the home page: The Brand is reached from the
+  // menu only, never by its address.
+  const { key } = useLocation();
+  const [arrival] = useState(key);
   return (
     <>
       <ScrollToTop />
@@ -41,9 +45,13 @@ export function SiteRoutes() {
         <Route
           path="/the-brand"
           element={
-            <Suspense fallback={<div className="min-h-dvh bg-paper" />}>
-              <TheBrand />
-            </Suspense>
+            key === arrival ? (
+              <Navigate to="/" replace />
+            ) : (
+              <Suspense fallback={<div className="min-h-dvh bg-paper" />}>
+                <TheBrand />
+              </Suspense>
+            )
           }
         />
         <Route path="/articles" element={<Articles />} />

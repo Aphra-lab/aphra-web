@@ -3,6 +3,7 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { addScene, watchScene, type SceneEntry } from '../../src/brand/engine';
+import { SiteRoutes } from '../../src/App';
 import TheBrand from '../../src/pages/TheBrand';
 
 const WARNING =
@@ -53,6 +54,16 @@ describe('The Brand', () => {
     ).toHaveTextContent('The Brand');
     expect(screen.getByRole('button', { name: 'MENU' })).toBeInTheDocument();
   });
+});
+
+it('sends whoever arrives on its address to the home page', () => {
+  render(
+    <MemoryRouter initialEntries={['/the-brand']}>
+      <SiteRoutes />
+    </MemoryRouter>,
+  );
+  expect(document.querySelector('[data-part="scene"]')).toBeNull();
+  expect(screen.getByText(/Bienvenue/)).toBeInTheDocument();
 });
 
 describe('the clock of the scenes', () => {
