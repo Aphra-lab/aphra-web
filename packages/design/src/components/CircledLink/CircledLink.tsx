@@ -3,7 +3,8 @@ import type { AnchorHTMLAttributes } from 'react';
 import { Slot, Slottable } from '@radix-ui/react-slot';
 
 import { cn } from '../../utils/cn';
-import { ELLIPSES } from './ellipses';
+import { onPointerReach } from '../../sound/onPointerReach';
+import { Ellipse } from './Ellipse';
 import type { CircledLinkShape } from './ellipses';
 
 export type { CircledLinkShape };
@@ -11,16 +12,30 @@ export type { CircledLinkShape };
 export interface CircledLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   asChild?: boolean;
   shape?: CircledLinkShape;
-  /** `hover` draws the ellipse only under the pointer or keyboard focus. */
+  /** `hover` draws the ellipse, as with a pen, under the pointer or the focus. */
   reveal?: 'always' | 'hover';
+  /**
+   * The word jumps a little and circles itself now and then, to show that it
+   * can be clicked.
+   * Visitors who ask for less motion get the ellipse instead.
+   */
+  nudge?: boolean;
 }
+
+const NUDGE_DELAY = {
+  1: '[--turn:2s]',
+  2: '[--turn:6s]',
+  3: '[--turn:10s]',
+};
 
 export function CircledLink({
   asChild = false,
   shape = 1,
   reveal = 'always',
+  nudge = false,
   className,
   children,
+  onPointerEnter,
   ...props
 }: CircledLinkProps) {
   const Component = asChild ? Slot : 'a';
@@ -29,27 +44,20 @@ export function CircledLink({
     <Component
       className={cn(
         'group relative inline-block text-ink outline-none focus-visible:outline-solid focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-ink',
+        nudge &&
+          'motion-safe:animate-nudge hover:animate-none focus-visible:animate-none',
+        // The words take turns.
+        nudge && NUDGE_DELAY[shape],
         className,
       )}
       {...props}
+      onPointerEnter={onPointerReach(
+        reveal === 'hover' ? 'pen' : 'hover',
+        onPointerEnter,
+      )}
     >
       <Slottable>{children}</Slottable>
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 130 40"
-        preserveAspectRatio="none"
-        className={cn(
-          'pointer-events-none absolute -top-2 -left-3 h-[calc(100%+1rem)] w-[calc(100%+1.5rem)] overflow-visible',
-          reveal === 'hover' &&
-            'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100',
-        )}
-      >
-        <path
-          d={ELLIPSES[shape]}
-          vectorEffect="non-scaling-stroke"
-          className="fill-none stroke-ink stroke-1 group-focus-visible:stroke-2"
-        />
-      </svg>
+      <Ellipse shape={shape} reveal={reveal} nudge={nudge} />
     </Component>
   );
 }

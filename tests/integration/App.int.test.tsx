@@ -16,6 +16,7 @@ describe('App integration', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'OUI' }));
     await userEvent.keyboard('{Enter}');
+    await userEvent.keyboard('{Escape}');
     expect(window.localStorage.getItem(AGE_CONSENT_KEY)).toBeNull();
     expect(screen.getByText(/Bienvenue/)).toBeInTheDocument();
 

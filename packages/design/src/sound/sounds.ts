@@ -2,7 +2,15 @@
 // Browsers keep audio silent until the visitor clicks or presses a key, so
 // nothing plays before that first gesture.
 
-export type SoundName = 'hover' | 'stamp' | 'refused' | 'string';
+export type SoundName =
+  | 'hover'
+  | 'pen'
+  | 'glass'
+  | 'leaves'
+  | 'stamp'
+  | 'refused'
+  | 'string'
+  | 'paper';
 
 const MASTER = 0.5;
 
@@ -101,8 +109,73 @@ function thud(
   oscillator.stop(at + release + 0.05);
 }
 
-const VOICES: Record<SoundName, (ctx: AudioContext, at: number) => void> = {
-  /** A paper tick when the pointer reaches OUI or NON. */
+/** A partial of a struck glass: a pure tone that dies away. */
+function ring(
+  ctx: AudioContext,
+  at: number,
+  frequency: number,
+  level: number,
+  release: number,
+) {
+  const oscillator = ctx.createOscillator();
+  oscillator.type = 'sine';
+  oscillator.frequency.setValueAtTime(frequency, at);
+  oscillator.connect(envelope(ctx, at, level, 0.002, release));
+  oscillator.start(at);
+  oscillator.stop(at + release + 0.05);
+}
+
+const VOICES: Record<
+  SoundName,
+  (ctx: AudioContext, at: number, pitch: number) => void
+> = {
+  /** A pen going round a word, in two strokes. */
+  pen(ctx, at) {
+    for (const [offset, frequency, level] of [
+      [0, 3100, 0.13],
+      [0.17, 2500, 0.16],
+    ])
+      rustle(
+        ctx,
+        at + offset,
+        { type: 'bandpass', frequency, q: 1.8 },
+        level,
+        0.07,
+        0.17,
+      );
+  },
+  /** A fingernail on a bottle. Each bottle has its own pitch. */
+  glass(ctx, at, pitch) {
+    const note = 1250 * pitch;
+    ring(ctx, at, note, 0.09, 0.55);
+    ring(ctx, at, note * 2.32, 0.05, 0.32);
+    ring(ctx, at, note * 4.25, 0.025, 0.14);
+    rustle(
+      ctx,
+      at,
+      { type: 'highpass', frequency: 5000, q: 0.7 },
+      0.05,
+      0.002,
+      0.02,
+    );
+  },
+  /** Leaves moved by a hand. */
+  leaves(ctx, at) {
+    for (const [offset, frequency] of [
+      [0, 4200],
+      [0.09, 5200],
+      [0.2, 3600],
+    ])
+      rustle(
+        ctx,
+        at + offset,
+        { type: 'bandpass', frequency, q: 0.8 },
+        0.07,
+        0.04,
+        0.16,
+      );
+  },
+  /** A paper tick when the pointer reaches a button or a card. */
   hover(ctx, at) {
     rustle(
       ctx,
@@ -137,6 +210,17 @@ const VOICES: Record<SoundName, (ctx: AudioContext, at: number) => void> = {
       0.11,
     );
   },
+  /** The flap lifted off the paper. */
+  paper(ctx, at) {
+    rustle(
+      ctx,
+      at,
+      { type: 'bandpass', frequency: 1900, q: 0.6 },
+      0.2,
+      0.12,
+      0.34,
+    );
+  },
   /** The cord rubbing as it is unwound, three turns. */
   string(ctx, at) {
     for (const [offset, level] of [
@@ -159,9 +243,9 @@ export const sounds = {
   /** Set to true to keep the site silent. */
   muted: false,
   /** Plays a sound, `delayMs` from now. Silent before the first gesture. */
-  play(name: SoundName, delayMs = 0) {
+  play(name: SoundName, delayMs = 0, pitch = 1) {
     if (sounds.muted || reducedMotion()) return;
     const ctx = audio();
-    if (ctx) VOICES[name](ctx, ctx.currentTime + delayMs / 1000);
+    if (ctx) VOICES[name](ctx, ctx.currentTime + delayMs / 1000, pitch);
   },
 };

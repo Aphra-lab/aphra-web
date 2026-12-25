@@ -1,5 +1,6 @@
 @import 'tailwindcss' source(none);
 @import '@aphralab/design/tokens.css';
+@import './plan.css';
 @source '.';
 @source '../packages/design/src';
 

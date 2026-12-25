@@ -2,7 +2,7 @@
 // yet: each shows its title and its engraving.
 
 export interface TechniqueTopic {
-  slug: string;
+  slug: 'histoire' | 'specificites' | 'procede';
   title: string;
   image: string;
   alt: string;

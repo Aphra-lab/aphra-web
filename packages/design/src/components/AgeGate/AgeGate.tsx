@@ -1,8 +1,10 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 
 import { leaveSite } from '../../consent/leaveSite';
 import { useAgeConsent } from '../../consent/useAgeConsent';
 import { sounds } from '../../sound/sounds';
+import { cn } from '../../utils/cn';
+import { ArrivalContext } from '../Typewriter/arrival';
 import { CircledLink } from '../CircledLink/CircledLink';
 import { Envelope } from '../Envelope/Envelope';
 import { EnvelopeReveal } from '../EnvelopeReveal/EnvelopeReveal';
@@ -20,23 +22,66 @@ const STRIKE = { delayMs: 400, durationMs: 320, hitAt: 0.62 };
 const BUTTON =
   'px-2 py-3 font-mono text-nav text-ink outline-none focus-visible:outline-1 focus-visible:outline-solid focus-visible:outline-offset-2 focus-visible:outline-ink';
 
+/** Solid colours the envelope can lie on; the warning stays readable on each. */
+const BACKDROPS = {
+  black: 'bg-black',
+  ink: 'bg-ink',
+  brown: 'bg-brown',
+  red: 'bg-red',
+} as const;
+
+export type GateBackdrop = keyof typeof BACKDROPS;
+
+/** How long the page takes to appear once the card has filled the screen. */
+export const ARRIVE_MS = 550;
+
 export function GateScreen({
   children,
   labelledBy,
+  backdrop = 'black',
+  clip = false,
+  warning = true,
 }: {
   children: ReactNode;
   labelledBy?: string;
+  backdrop?: GateBackdrop;
+  /** Nothing scrolls while the envelope leaves the screen. */
+  clip?: boolean;
+  warning?: boolean;
 }) {
-  const dialog = labelledBy
-    ? { role: 'dialog', 'aria-modal': true, 'aria-labelledby': labelledBy }
+  const root = useRef<HTMLDivElement>(null);
+  const asks = labelledBy !== undefined;
+  // The dialog takes the focus, not OUI: nothing is outlined or circled until
+  // the visitor moves the pointer or presses Tab.
+  useEffect(() => {
+    if (asks) root.current?.focus();
+  }, [asks]);
+  const dialog = asks
+    ? {
+        role: 'dialog',
+        'aria-modal': true,
+        'aria-labelledby': labelledBy,
+        tabIndex: -1,
+      }
     : {};
   return (
     <div
       {...dialog}
-      className="flex min-h-screen flex-col items-center justify-center gap-8 bg-black px-4 py-12"
+      ref={root}
+      data-part="gate"
+      className={cn(
+        'fixed inset-0 z-40 outline-none',
+        clip ? 'overflow-hidden' : 'overflow-y-auto',
+        BACKDROPS[backdrop],
+      )}
     >
-      {children}
-      <HealthWarning tone="black" className="text-center" />
+      <div className="flex min-h-full flex-col items-center justify-center gap-8 px-4 py-12">
+        {children}
+        <HealthWarning
+          tone="black"
+          className={cn('text-center', !warning && 'invisible')}
+        />
+      </div>
     </div>
   );
 }
@@ -128,18 +173,34 @@ export interface AgeGateProps {
   exitUrl?: string;
   /** false shows the envelope on every arrival, even after a first OUI. */
   remember?: boolean;
+  /** The solid colour behind the envelope. */
+  backdrop?: GateBackdrop;
+  /** false shows the envelope without its cord; the flap opens at once. */
+  cord?: boolean;
 }
+
+/** After OUI: the envelope opens over the hidden page, then the page fades in. */
+type Reveal = 'none' | 'opening' | 'arriving';
+
+const ARRIVAL = {
+  none: 'settled',
+  opening: 'hidden',
+  arriving: 'arriving',
+} as const;
 
 export function AgeGate({
   children,
   exitUrl = 'about:blank',
   remember = true,
+  backdrop = 'black',
+  cord = true,
 }: AgeGateProps) {
   const { accepted, accept } = useAgeConsent({ remember });
-  const [revealing, setRevealing] = useState(false);
+  const [reveal, setReveal] = useState<Reveal>('none');
   const [refused, setRefused] = useState(false);
   const titleId = useId();
   const filterId = inkId(useId());
+  const site = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!refused) return;
@@ -147,30 +208,63 @@ export function AgeGate({
     return () => window.clearTimeout(timer);
   }, [refused, exitUrl]);
 
-  const asking = !accepted && !revealing;
+  useEffect(() => {
+    if (reveal !== 'arriving') return;
+    const timer = window.setTimeout(() => setReveal('none'), ARRIVE_MS);
+    return () => window.clearTimeout(timer);
+  }, [reveal]);
+
+  const asking = !accepted;
   useEffect(() => {
     if (asking)
       sounds.play('stamp', STRIKE.delayMs + STRIKE.durationMs * STRIKE.hitAt);
   }, [asking]);
 
-  if (revealing) {
+  if (accepted) {
+    const hidden = reveal === 'opening';
     return (
-      <GateScreen>
-        <EnvelopeReveal onDone={() => setRevealing(false)} />
-      </GateScreen>
+      <>
+        <div
+          key="site"
+          ref={site}
+          data-part="site"
+          inert={hidden}
+          aria-hidden={hidden || undefined}
+          className={cn(
+            reveal !== 'none' && 'fixed inset-0 overflow-hidden',
+            hidden && 'opacity-0',
+            reveal === 'arriving' && 'z-50 motion-safe:animate-site-in',
+          )}
+        >
+          <ArrivalContext value={ARRIVAL[reveal]}>{children}</ArrivalContext>
+        </div>
+        {reveal !== 'none' && (
+          <GateScreen
+            key="gate"
+            backdrop={backdrop}
+            clip
+            warning={reveal !== 'arriving'}
+          >
+            <EnvelopeReveal
+              cord={cord}
+              page={() => site.current}
+              onDone={() => setReveal('arriving')}
+            />
+          </GateScreen>
+        )}
+      </>
     );
   }
-  if (accepted) return <>{children}</>;
 
   const onYes = () => {
     accept();
-    setRevealing(true);
+    setReveal('opening');
   };
 
   return (
-    <GateScreen labelledBy={titleId}>
+    <GateScreen labelledBy={titleId} backdrop={backdrop}>
       <div className="relative w-full max-w-[min(566px,calc((100dvh-190px)*0.732))]">
-        <Envelope state="closed">
+        <Envelope state="closed" cord={cord}>
           <div
             data-part="age-question"
             style={{ filter: `url(#${filterId})` }}
@@ -185,13 +279,7 @@ export function AgeGate({
             </p>
             <div className="flex gap-12">
               <CircledLink asChild reveal="hover" shape={1} className={BUTTON}>
-                <button
-                  type="button"
-                  autoFocus
-                  disabled={refused}
-                  onPointerEnter={() => sounds.play('hover')}
-                  onClick={onYes}
-                >
+                <button type="button" disabled={refused} onClick={onYes}>
                   OUI
                 </button>
               </CircledLink>
@@ -199,7 +287,6 @@ export function AgeGate({
                 <button
                   type="button"
                   disabled={refused}
-                  onPointerEnter={() => sounds.play('hover')}
                   onClick={() => setRefused(true)}
                 >
                   NON

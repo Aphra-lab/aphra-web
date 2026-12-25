@@ -39,11 +39,19 @@ Rules for any AI assistant that writes code with the Aphra design kit. The repos
 ## Entry and sound
 
 - `AgeGate` keeps OUI in the browser by default. `remember={false}` shows the envelope on every arrival; `aphra-web` uses it.
-- Sounds come from `sounds` (`sounds.play('hover' | 'stamp' | 'refused' | 'string')`), made with Web Audio. Do not add audio files. They stay silent before the visitor's first click or key press, and for visitors who ask for less motion. `sounds.muted = true` turns them off.
-- OUI and NON use `CircledLink` with `reveal="hover"`. Links in running text use the default, always drawn.
+- `AgeGate` lies on a solid colour: `backdrop` is `black` (default), `ink`, `brown` or `red`. No picture and no other colour behind the envelope: the health warning must stay readable.
+- After OUI the page mounts hidden and its letter column (`LetterPage`, `data-part="letter-sheet"`) comes out of the envelope as an A4 sheet while the envelope drops, in one movement: a still copy that then grows until it lies exactly on the page, then the rest of the page fades in. A page without `LetterPage` gives its centre strip. Do not animate the top of a page on load: the copy is taken 2.6 s after OUI and must match the page.
+- Sounds come from `sounds` (`SoundName` lists them), made with Web Audio. Do not add audio files. They stay silent before the visitor's first click or key press, and for visitors who ask for less motion. `sounds.muted = true` turns them off. What the mouse reaches uses `onPointerReach(name)`: one sound at a time, none for a finger.
+- The dialog takes the focus on arrival, not OUI: nothing is outlined or circled before the pointer or Tab. Do not put `autoFocus` back.
+- OUI and NON use `CircledLink` with `reveal="hover"`. Links in running text use `reveal="hover" nudge`: the word jumps a little and circles itself now and then, and the ellipse is drawn under the pointer (Jérôme, 24 December 2026). Menu rows are circled under the pointer too. Navigation links outside the text keep the default, always drawn.
 
 ## Pages
 
+- Words in Clément's handwriting (degrees, 0,75L, marker titles) use `Handwriting`, and the circled contact details `PenCircle`: outlines taken from the site plan, not a font. A new word needs its outline from Clément; never fall back on another script font.
+- On phones the letter stands alone: no rules, no pictures, smaller text on the lines of the plan (Jérôme, 24 December 2026).
+- `LetterPage oneScreen` never scrolls: the page sets `--letter-size` and `--letter-gap` from the window's height, so the gaps close before the text shrinks. Text added to the letter means new values; check them with the window sizes in `tests/e2e/home.spec.ts`.
+- Page text sits in a `Typewriter` (`LetterPage` has its own): it is typed when the page comes out of the envelope and plain otherwise. Never type the `HealthWarning`.
+- `AgeGate` takes `cord={false}` for the envelope without its cord; the site uses it.
 - Build pages from `Header` (`title`, `menu`, `home`), `Menu` and `MenuItem`, `LetterPage`, `CircledLink`, `RingedWord`, `MarkerScale`, `Logomark` and `Text` before writing new markup.
 
 ## Language

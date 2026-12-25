@@ -8,6 +8,9 @@ export const CORD_TIMING = {
   settle: 4200,
 } as const;
 
+/** Without the cord there is nothing to untie: the flap opens this much sooner. */
+export const NO_CORD_LEAD_MS = 2810;
+
 export interface CordPoint {
   x: number;
   y: number;

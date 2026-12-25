@@ -44,6 +44,22 @@ describe('LetterPage', () => {
     );
   });
 
+  it('takes the height of the window on one screen, pictures included', () => {
+    const { container } = render(
+      <LetterPage oneScreen pictures={<img alt="Livre" />}>
+        <p>Bienvenue,</p>
+      </LetterPage>,
+    );
+
+    expect(container.firstChild).toHaveClass('h-dvh');
+    expect(container.firstChild).not.toHaveClass('min-h-screen');
+    // Tablets only: phones have the letter alone.
+    expect(screen.getByAltText('Livre').parentElement).toHaveClass(
+      'hidden',
+      'md:block',
+    );
+  });
+
   it('draws the ruled column on paper', () => {
     const { container } = render(
       <LetterPage>
@@ -53,7 +69,7 @@ describe('LetterPage', () => {
 
     expect(container.firstChild).toHaveClass('bg-paper', 'text-ink');
     expect(container.firstChild?.firstChild).toHaveClass(
-      'border-x',
+      'md:border-x',
       'border-ink',
       'md:max-w-letter',
     );

@@ -31,6 +31,19 @@ describe('BottleCounter', () => {
     ).toBeInTheDocument();
   });
 
+  it('rolls in only the digits that change', () => {
+    const { container, rerender } = render(<BottleCounter value={459} />);
+    expect(container.querySelector('.inline-block')).toBeNull();
+
+    rerender(<BottleCounter value={460} />);
+
+    const rolling = [...container.querySelectorAll('span span span')].filter(
+      (digit) => digit.className.includes('animate-digit-in'),
+    );
+    expect(rolling.map((digit) => digit.textContent)).toEqual(['6', '0']);
+    expect(screen.getByText('460 bouteilles vendues')).toBeInTheDocument();
+  });
+
   it('drops decimals', () => {
     render(<BottleCounter value={450.9} />);
 

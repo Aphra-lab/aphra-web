@@ -5,12 +5,13 @@ import { AGE_CONSENT_KEY } from '@aphralab/design';
 
 import App from '../../src/App';
 
-/** Arrives on a path, answers OUI and skips the opening of the envelope. */
+/** Arrives on a path, answers OUI, skips the envelope, then the typing. */
 async function visit(path: string) {
   window.history.pushState({}, '', path);
   render(<App />);
   await userEvent.click(screen.getByRole('button', { name: 'OUI' }));
   await userEvent.keyboard('{Enter}');
+  await userEvent.keyboard('{Escape}');
 }
 
 describe('App routes', () => {

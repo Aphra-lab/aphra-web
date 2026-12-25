@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   BrowserRouter,
   Navigate,
@@ -17,6 +17,9 @@ import Recipes from './pages/Recipes';
 import Technique from './pages/Technique';
 import TechniqueTopic from './pages/TechniqueTopic';
 
+// Long and heavy: loaded only by the visitors who open it.
+const TheBrand = lazy(() => import('./pages/TheBrand'));
+
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -26,6 +29,10 @@ function ScrollToTop() {
 }
 
 export function SiteRoutes() {
+  // The envelope always opens on the home page: The Brand is reached from the
+  // menu only, never by its address.
+  const { key } = useLocation();
+  const [arrival] = useState(key);
   return (
     <>
       <ScrollToTop />
@@ -35,6 +42,18 @@ export function SiteRoutes() {
         <Route path="/technique/:slug" element={<TechniqueTopic />} />
         <Route path="/recettes" element={<Recipes />} />
         <Route path="/recettes/:slug" element={<Recipe />} />
+        <Route
+          path="/the-brand"
+          element={
+            key === arrival ? (
+              <Navigate to="/" replace />
+            ) : (
+              <Suspense fallback={<div className="min-h-dvh bg-paper" />}>
+                <TheBrand />
+              </Suspense>
+            )
+          }
+        />
         <Route path="/articles" element={<Articles />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="*" element={<Navigate to="/" replace />} />
@@ -47,7 +66,7 @@ function App() {
   return (
     <BrowserRouter>
       {/* The envelope opens on every arrival: OUI is not kept. */}
-      <AgeGate remember={false}>
+      <AgeGate remember={false} backdrop="ink" cord={false}>
         <SiteRoutes />
       </AgeGate>
     </BrowserRouter>

@@ -54,4 +54,24 @@ describe('Menu', () => {
     expect(link).toHaveAttribute('data-router', 'true');
     expect(link).toHaveClass('uppercase');
   });
+
+  it('circles the word under the pointer, and makes its whole row a target', () => {
+    render(
+      <Menu>
+        <MenuItem href="/recettes" shape={2}>
+          Recettes
+        </MenuItem>
+        <MenuItem disabled>Partenaires</MenuItem>
+      </Menu>,
+    );
+
+    const link = screen.getByRole('link', { name: 'Recettes' });
+    expect(link).toHaveClass('group', 'before:w-60');
+    expect(link).not.toHaveClass('hover:bg-ink');
+    expect(link.querySelector('[data-part="ellipse"]')).toHaveClass(
+      'group-hover:[--drawn:360deg]',
+    );
+    // A page that does not exist yet is not circled.
+    expect(document.querySelectorAll('[data-part="ellipse"]')).toHaveLength(1);
+  });
 });
